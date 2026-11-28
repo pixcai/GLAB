@@ -1,7 +1,8 @@
 #pragma once
 
-#include "core/flat_hash_map.h"
 #include "scene.h"
+
+#include <unordered_map>
 
 namespace glab::scene {
 
@@ -13,7 +14,7 @@ public:
 
 private:
     SceneID m_active_scene_id;
-    core::FlatHashMap<SceneID, Scene> m_scenes;
+    std::unordered_map<SceneID, Scene> m_scenes;
 };
 
 }  // namespace glab::scene

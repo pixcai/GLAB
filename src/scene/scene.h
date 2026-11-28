@@ -1,9 +1,10 @@
 #pragma once
 
 #include "camera.h"
-#include "core/flat_hash_map.h"
 #include "core/id.h"
 #include "node.h"
+
+#include <unordered_map>
 
 namespace glab::scene {
 
@@ -22,13 +23,13 @@ public:
     void AddNode(Node&& node);
     void RemoveNode(NodeID id);
 
-    std::size_t GetNodeCount() const { return nodes.Size(); }
+    std::size_t GetNodeCount() const { return nodes.size(); }
     Camera& GetActiveCamera() { return *root.Get<Camera>(); }
     void SetActiveCamera(Camera* camera);
 
     SceneID id;
     Node root;
-    core::FlatHashMap<NodeID, Node> nodes;
+    std::unordered_map<NodeID, Node> nodes;
 
     Camera* active_camera;
 };

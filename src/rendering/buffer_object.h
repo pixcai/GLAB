@@ -1,6 +1,5 @@
 #pragma once
 
-#include "core/flat_hash_map.h"
 #include "core/id.h"
 #include "vertex_layout.h"
 
@@ -100,7 +99,7 @@ private:
     GLsizei m_stride;
     std::shared_ptr<Node> m_vbo_root;
     std::shared_ptr<Node> m_ebo_root;
-    core::FlatHashMap<BufferBlockID, BufferBlock> m_blocks;
+    std::unordered_map<BufferBlockID, BufferBlock> m_blocks;
     std::unordered_map<BufferBlockID, bool> m_free_blocks;
 };
 

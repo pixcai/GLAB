@@ -20,26 +20,26 @@ Scene::~Scene() {
 Node Scene::CreateNode() { return {}; }
 
 void Scene::AddNode(Node&& node) {
-    if (!node.id.IsValid() || nodes.Contains(node.id)) {
+    if (!node.id.IsValid() || nodes.contains(node.id)) {
         return;
     }
     spdlog::debug("AddNode(index={}, generation={})", node.id.index, node.id.generation);
     root.children.push_back(node.id);
     node.parent = root.id;
-    nodes.Insert(node.id, std::move(node));
+    nodes.insert_or_assign(node.id, std::move(node));
 }
 
 void Scene::RemoveNode(NodeID id) {
-    if (auto node = nodes.Get(id); node != nullptr) {
-        if (node->parent == root.id) {
+    if (auto node = nodes.find(id); node != nodes.end()) {
+        if (node->second.parent == root.id) {
             std::erase(root.children, id);
         } else {
-            auto parent = nodes.Get(node->parent);
-            std::erase(parent->children, id);
+            auto parent = nodes[node->second.parent];
+            std::erase(parent.children, id);
         }
-        node->parent.Reset();
+        node->second.parent.Reset();
     }
-    nodes.Erase(id);
+    nodes.erase(id);
 }
 
 void Scene::SetActiveCamera(Camera* camera) {

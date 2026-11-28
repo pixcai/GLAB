@@ -207,12 +207,12 @@ BufferBlock* RenderBufferGroup::Allocate(std::size_t vertex_count, std::size_t i
         return nullptr;
     }
     spdlog::debug("Allocate block(index={}, generation={})", block.id.index, block.id.generation);
-    m_blocks.Insert(block.id, std::move(block));
-    return m_blocks.Get(block.id);
+    m_blocks.insert_or_assign(block.id, std::move(block));
+    return &m_blocks[block.id];
 }
 
 void RenderBufferGroup::Deallocate(BufferBlockID id) {
-    if (auto block = m_blocks.Get(id); block != nullptr) {
+    if (auto block = m_blocks.find(id); block != m_blocks.end()) {
         m_free_blocks.emplace(id, true);
     }
 }
@@ -220,18 +220,13 @@ void RenderBufferGroup::Deallocate(BufferBlockID id) {
 void RenderBufferGroup::Upload(BufferBlockID id, const void* vertices, std::size_t vertex_count, const void* indices,
                                std::size_t index_count) {
     spdlog::debug("Upload block(index={}, generation={})", id.index, id.generation);
-    spdlog::debug("Blocks count: {}", m_blocks.Size());
-    if (auto block = m_blocks.Get(id); block != nullptr) {
-        if (block->vertex_count < vertex_count || block->index_count < index_count) {
+    spdlog::debug("Blocks count: {}", m_blocks.size());
+    if (auto block = m_blocks.find(id); block != m_blocks.end()) {
+        if (block->second.vertex_count < vertex_count || block->second.index_count < index_count) {
             return;
         }
-        spdlog::debug("Block(vbo_offset={}, vbo_count={}, ebo_offset={}, ebo_count={})", block->vertex_offset,
-                      block->vertex_count, block->index_offset, block->index_count);
-        spdlog::debug("Upload result1: {}", glGetError());
-        m_vbo.Update(vertices, block->vertex_offset, vertex_count * m_stride);
-        spdlog::debug("Upload result2: {}", glGetError());
-        m_ebo.Update(indices, block->index_offset, index_count * sizeof(GLuint));
-        spdlog::debug("Upload result3: {}", glGetError());
+        m_vbo.Update(vertices, block->second.vertex_offset, vertex_count * m_stride);
+        m_ebo.Update(indices, block->second.index_offset, index_count * sizeof(GLuint));
     }
 }
 
