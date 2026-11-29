@@ -3,10 +3,7 @@
 #include "editor/editor_context.h"
 #include "editor/editor_ui.h"
 #include "rendering/compositor.h"
-#include "rendering/framebuffer.h"
 #include "scene/camera.h"
-
-#include <memory>
 
 namespace glab::editor {
 
@@ -19,8 +16,7 @@ struct View3D : public EditorUI {
 private:
     void UpdateCameraInput(scene::Camera& camera);
 
-    std::unique_ptr<rendering::Compositor> m_compositor;
-    std::unique_ptr<rendering::Framebuffer> m_framebuffer;
+    rendering::Compositor m_compositor;
 };
 
 }  // namespace glab::editor

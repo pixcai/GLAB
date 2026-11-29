@@ -11,8 +11,8 @@ public:
         Depth24,
     };
 
-    Texture(GLsizei width, GLsizei height) : Texture(GL_TEXTURE_2D, Format::RGBA8, width, height) {}
-    Texture(GLenum target, Format format, GLsizei width, GLsizei height);
+    Texture() : Texture(GL_TEXTURE_2D, Format::RGBA8) {}
+    Texture(GLenum target, Format format);
     ~Texture();
 
     Texture(const Texture& other) = delete;

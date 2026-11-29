@@ -1,16 +1,12 @@
 #pragma once
 
 #include "collector.h"
+#include "framebuffer.h"
 #include "render_queue.h"
 #include "renderer.h"
+#include "scene/scene.h"
 
 namespace glab {
-
-namespace scene {
-
-class Scene;
-
-}
 
 namespace rendering {
 
@@ -23,9 +19,13 @@ public:
     void Render(scene::Scene& scene);
     void EndFrame();
 
+    void Resize(GLsizei width, GLsizei height) { m_framebuffer.Resize(width, height); }
+    GLuint GetTexture() const { return m_framebuffer.color_texture.GetID(); }
+
 private:
     RenderQueue m_queue;
     Collector m_collector;
+    Framebuffer m_framebuffer;
     MeshRenderer m_mesh_renderer;
 };
 

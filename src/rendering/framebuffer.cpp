@@ -7,18 +7,8 @@
 
 namespace glab::rendering {
 
-Framebuffer::Framebuffer(GLsizei width, GLsizei height)
-    : m_width(width)
-    , m_height(height)
-    , color_texture(width, height)
-    , depth_texture(GL_TEXTURE_2D, Texture::Format::Depth24, width, height) {
+Framebuffer::Framebuffer() : color_texture(), depth_texture(GL_TEXTURE_2D, Texture::Format::Depth24) {
     glGenFramebuffers(1, &m_id);
-    Bind();
-    spdlog::debug("Bind color attachment, GL={}", glGetError());
-    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, color_texture.GetTarget(), color_texture.GetID(), 0);
-    spdlog::debug("Bind depth attachment, GL={}", glGetError());
-    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, depth_texture.GetTarget(), depth_texture.GetID(), 0);
-    Unbind();
 }
 
 Framebuffer::~Framebuffer() {
@@ -59,6 +49,17 @@ void Framebuffer::Resize(GLsizei width, GLsizei height) {
     }
     color_texture.Resize(width, height);
     depth_texture.Resize(width, height);
+    if (!m_has_texture_binding) {
+        Bind();
+        spdlog::debug("Bind color attachment, GL={}", glGetError());
+        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, color_texture.GetTarget(), color_texture.GetID(),
+                               0);
+        spdlog::debug("Bind depth attachment, GL={}", glGetError());
+        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, depth_texture.GetTarget(), depth_texture.GetID(),
+                               0);
+        Unbind();
+        m_has_texture_binding = true;
+    }
     m_width = width;
     m_height = height;
 }

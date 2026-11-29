@@ -1,7 +1,6 @@
 #pragma once
 
 #include "buffer_object.h"
-#include "framebuffer.h"
 #include "render_queue.h"
 #include "scene/camera.h"
 #include "shader_manager.h"
@@ -9,8 +8,8 @@
 namespace glab::rendering {
 
 struct RenderContext {
+    GLsizei width{1}, height{1};
     ShaderManager* shader_manager{nullptr};
-    Framebuffer* framebuffer{nullptr};
 };
 
 class MeshRenderer {

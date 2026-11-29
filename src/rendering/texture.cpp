@@ -7,10 +7,9 @@
 
 namespace glab::rendering {
 
-Texture::Texture(GLenum target, Format format, GLsizei width, GLsizei height) : m_target(target), m_format(format) {
-    spdlog::debug("Texture(width={}, height={})", width, height);
+Texture::Texture(GLenum target, Format format) : m_target(target), m_format(format) {
+    spdlog::debug("Texture()");
     glGenTextures(1, &m_id);
-    Resize(width, height);
 }
 
 Texture::~Texture() {

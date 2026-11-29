@@ -10,7 +10,7 @@ namespace glab::rendering {
 
 class Framebuffer {
 public:
-    Framebuffer(GLsizei width, GLsizei height);
+    Framebuffer();
     ~Framebuffer();
 
     Framebuffer(const Framebuffer& other) = delete;
@@ -32,6 +32,7 @@ public:
 private:
     GLsizei m_width{0}, m_height{0};
     GLuint m_id{0};
+    bool m_has_texture_binding{false};
 };
 
 }  // namespace glab::rendering

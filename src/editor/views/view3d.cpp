@@ -1,13 +1,10 @@
 #include "editor/editor_ui.h"
 #include "rendering/compositor.h"
-#include "rendering/framebuffer.h"
 #include "resource_factory.h"
 #include "scene/camera_controller.h"
 #include "scene/components/mesh_component.h"
 #include "scene/scene_manager.h"
 #include "view3d.h"
-
-#include <memory>
 
 #include <imgui.h>
 
@@ -20,15 +17,13 @@ GLsizei last_height = 0;
 
 }  // namespace
 
-View3D::View3D(EditorContext& context) : EditorUI(context) {
+View3D::View3D(EditorContext& context) : EditorUI(context), m_compositor(*context.render_context) {
     auto& scene = context.scene_manager->GetActiveScene();
     auto node = scene.CreateNode();
 
     node.Add<scene::MeshComponent>(
         {ResourceFactory::CreateCube(2.0f), ResourceFactory::CreateMaterial(rendering::ShaderType::kPhong)});
     scene.AddNode(std::move(node));
-
-    m_compositor = std::make_unique<rendering::Compositor>(*context.render_context);
 }
 
 View3D::~View3D() {}
@@ -40,11 +35,6 @@ void View3D::Render(EditorContext& context) {
         auto width = static_cast<GLsizei>(size.x);
         auto height = static_cast<GLsizei>(size.y);
 
-        if (!m_framebuffer) {
-            m_framebuffer = std::make_unique<rendering::Framebuffer>(width, height);
-            context.render_context->framebuffer = m_framebuffer.get();
-        }
-
         auto& scene = context.scene_manager->GetActiveScene();
         auto& camera = scene.GetActiveCamera();
 
@@ -55,15 +45,15 @@ void View3D::Render(EditorContext& context) {
             camera.width = width;
             camera.height = height;
             camera.UpdateProjectionMatrix();
-            if (m_framebuffer) {
-                m_framebuffer->Resize(width, height);
-            }
+            context.render_context->width = width;
+            context.render_context->height = height;
+            m_compositor.Resize(width, height);
         }
         UpdateCameraInput(camera);
-        m_compositor->BeginFrame();
-        m_compositor->Render(scene);
-        m_compositor->EndFrame();
-        ImGui::Image(m_framebuffer->color_texture.GetID(), size, ImVec2(0.0f, 1.0f), ImVec2(1.0f, 0.0f));
+        m_compositor.BeginFrame();
+        m_compositor.Render(scene);
+        m_compositor.EndFrame();
+        ImGui::Image(m_compositor.GetTexture(), size, ImVec2(0.0f, 1.0f), ImVec2(1.0f, 0.0f));
     }
     ImGui::End();
     ImGui::PopStyleVar();
