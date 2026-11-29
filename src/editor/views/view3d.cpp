@@ -49,6 +49,8 @@ void View3D::Render(EditorContext& context) {
             context.render_context->height = height;
             m_compositor.Resize(width, height);
         }
+        DrawAddContextMenu();
+        DrawObjectContextMenu();
         UpdateCameraInput(camera);
         m_compositor.BeginFrame();
         m_compositor.Render(scene);
@@ -60,28 +62,74 @@ void View3D::Render(EditorContext& context) {
 }
 
 void View3D::UpdateCameraInput(scene::Camera& camera) {
-    if (!ImGui::IsWindowHovered() || !ImGui::GetIO().WantCaptureMouse) {
+    if (!(ImGui::IsWindowHovered() && ImGui::GetIO().WantCaptureMouse)) {
         return;
     }
-
-    auto rotating = ImGui::IsMouseDragging(ImGuiMouseButton_Middle);
-    auto panning = ImGui::IsMouseDragging(ImGuiMouseButton_Right);
-
-    if (rotating || panning) {
+    if (ImGui::IsMouseDragging(ImGuiMouseButton_Middle)) {
         auto delta = ImGui::GetIO().MouseDelta;
         scene::OrbitController controller{camera};
 
-        if (rotating) {
-            controller.Rotate(delta.x, delta.y);
-        }
-        if (panning) {
+        if (ImGui::GetIO().KeyShift) {
             controller.Pan(delta.x, delta.y);
+        } else {
+            controller.Rotate(delta.x, delta.y);
         }
     }
     if (auto zoom = ImGui::GetIO().MouseWheel; zoom != 0.0f) {
         scene::OrbitController controller{camera};
         controller.Zoom(zoom);
     }
+}
+
+void View3D::DrawAddContextMenu() {
+    if (ImGui::IsWindowFocused() && !ImGui::GetIO().WantTextInput && ImGui::IsWindowHovered() &&
+        ImGui::IsKeyPressed(ImGuiKey_A) && ImGui::GetIO().KeyShift) {
+        ImGui::SetNextWindowPos(ImGui::GetMousePos());
+        ImGui::OpenPopup("View3DAddContextMenu");
+    }
+
+    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(16.0f, 8.0f));
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(16.0f, 8.0f));
+
+    if (ImGui::BeginPopup("View3DAddContextMenu")) {
+        ImGui::SeparatorText("Add");
+        if (ImGui::BeginMenu("Mesh")) {
+            if (ImGui::MenuItem("Cube")) {
+            }
+            if (ImGui::MenuItem("Sphere")) {
+            }
+            if (ImGui::MenuItem("Cylinder")) {
+            }
+            if (ImGui::MenuItem("Torus")) {
+            }
+            ImGui::EndMenu();
+        }
+        ImGui::Separator();
+        if (ImGui::BeginMenu("Light")) {
+            if (ImGui::MenuItem("Sun")) {
+            }
+            ImGui::EndMenu();
+        }
+        ImGui::EndPopup();
+    }
+    ImGui::PopStyleVar(2);
+}
+
+void View3D::DrawObjectContextMenu() {
+    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(16.0f, 8.0f));
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(16.0f, 8.0f));
+    if (ImGui::BeginPopupContextWindow("View3DObjectContextMenu")) {
+        ImGui::SeparatorText("Object");
+        if (ImGui::MenuItem("Shade Smooth")) {
+        }
+        if (ImGui::MenuItem("Shade Flat")) {
+        }
+        ImGui::Separator();
+        if (ImGui::MenuItem("Delete")) {
+        }
+        ImGui::EndPopup();
+    }
+    ImGui::PopStyleVar(2);
 }
 
 }  // namespace glab::editor

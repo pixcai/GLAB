@@ -15,6 +15,8 @@ struct View3D : public EditorUI {
 
 private:
     void UpdateCameraInput(scene::Camera& camera);
+    void DrawAddContextMenu();
+    void DrawObjectContextMenu();
 
     rendering::Compositor m_compositor;
 };
