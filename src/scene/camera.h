@@ -3,6 +3,7 @@
 #include <glm/ext/matrix_clip_space.hpp>
 #include <glm/ext/matrix_transform.hpp>
 #include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
 
 namespace glab::scene {
 
@@ -14,43 +15,33 @@ enum class CameraType {
 struct Camera {
     CameraType type{CameraType::Perspective};
 
-    glm::vec3 target{0.0f, 0.0f, 0.0f};
-    float yaw{0.0f}, pitch{0.0f};
+    glm::vec3 position{0.0f, 0.0f, 0.0f};
+    float distance{0.0f};
+    glm::quat rotation{1.0f, 0.0f, 0.0f, 0.0f};
 
-    float near_plane{0.01f};
-    float far_plane{1000.0f};
+    float near{0.01f};
+    float far{1000.0f};
 
     // Perspective camera fields
     float fovy{45.0f};
     int width{1920}, height{1080};
 
     // Orthographics camera fields
-    float left{-1.0f}, right{1.0f}, bottom{-1.0f}, top{1.0f};
+    float ortho_size{10.0f};
 
     glm::mat4 view_matrix{1.0f};
     glm::mat4 projection_matrix{1.0f};
     glm::mat4 view_projection_matrix{1.0f};
 
-    bool active{true};
+    Camera();
 
-    Camera() {
-        view_matrix = glm::lookAt(glm::vec3(0.0f, 4.0f, 8.0f), glm::vec3(), glm::vec3(0.0f, 1.0f, 0.0f));
-        updateProjectionMatrix();
-    }
+    void UpdateViewMatrix();
+    void UpdateViewMatrix(const glm::mat4& world_matrix);
+    void UpdateProjectionMatrix();
 
-    void updateViewMatrix(const glm::mat4& camera_world_matrix) {
-        view_matrix = glm::inverse(camera_world_matrix);
-        view_projection_matrix = projection_matrix * view_matrix;
-    }
-
-    void updateProjectionMatrix() {
-        if (type == CameraType::Orthographics) {
-            projection_matrix = glm::ortho(left, right, bottom, top);
-        } else {
-            projection_matrix = glm::perspective(glm::radians(fovy), (float)width / height, near_plane, far_plane);
-        }
-        view_projection_matrix = projection_matrix * view_matrix;
-    }
+    glm::vec3 GetRight() const;
+    glm::vec3 GetUp() const;
+    glm::vec3 GetForward() const;
 };
 
 }  // namespace glab::scene

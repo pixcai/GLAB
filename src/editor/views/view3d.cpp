@@ -1,6 +1,7 @@
 #include "editor/editor_ui.h"
 #include "rendering/compositor.h"
 #include "rendering/framebuffer.h"
+#include "scene/camera_controller.h"
 #include "scene/scene_manager.h"
 #include "view3d.h"
 
@@ -37,19 +38,22 @@ void View3D::Render(EditorContext& context) {
             m_framebuffer = std::make_unique<rendering::Framebuffer>(width, height);
             m_render_context.framebuffer = m_framebuffer.get();
         }
+
         auto& scene = context.scene_manager->GetActiveScene();
+        auto& camera = scene.GetActiveCamera();
+
         if (width != last_width || height != last_height) {
             last_width = width;
             last_height = height;
 
-            auto& camera = scene.GetActiveCamera();
             camera.width = width;
             camera.height = height;
-            camera.updateProjectionMatrix();
+            camera.UpdateProjectionMatrix();
             if (m_framebuffer) {
                 m_framebuffer->Resize(width, height);
             }
         }
+        UpdateCameraInput(camera);
         m_compositor->BeginFrame();
         m_compositor->Render(scene);
         m_compositor->EndFrame();
@@ -57,6 +61,31 @@ void View3D::Render(EditorContext& context) {
     }
     ImGui::End();
     ImGui::PopStyleVar();
+}
+
+void View3D::UpdateCameraInput(scene::Camera& camera) {
+    if (!ImGui::IsWindowHovered() || !ImGui::GetIO().WantCaptureMouse) {
+        return;
+    }
+
+    auto rotating = ImGui::IsMouseDragging(ImGuiMouseButton_Right);
+    auto panning = ImGui::IsMouseDragging(ImGuiMouseButton_Middle);
+
+    if (rotating || panning) {
+        auto delta = ImGui::GetIO().MouseDelta;
+        scene::OrbitController controller{camera};
+
+        if (rotating) {
+            controller.Rotate(delta.x, delta.y);
+        }
+        if (panning) {
+            controller.Pan(delta.x, delta.y);
+        }
+    }
+    if (auto zoom = ImGui::GetIO().MouseWheel; zoom != 0.0f) {
+        scene::OrbitController controller{camera};
+        controller.Zoom(zoom);
+    }
 }
 
 }  // namespace glab::editor
