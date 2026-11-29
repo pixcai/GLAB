@@ -4,6 +4,7 @@
 #include "rendering/vertex_layout.h"
 #include "resource_manager.h"
 #include "scene/camera.h"
+#include "shader.h"
 
 #include <glad/gl.h>
 #include <spdlog/spdlog.h>
@@ -29,7 +30,7 @@ void MeshRenderer::Render(const RenderTask& task, const scene::Camera& camera) {
     if (!material) {
         return;
     }
-    auto shader = m_context.shader_manager->Get("mesh");
+    auto shader = m_context.shader_manager->Get(material->shader_type, material->features);
     if (!shader) {
         return;
     }
@@ -37,7 +38,16 @@ void MeshRenderer::Render(const RenderTask& task, const scene::Camera& camera) {
     shader->SetUniform("view_matrix", camera.view_matrix);
     shader->SetUniform("projection_matrix", camera.projection_matrix);
     shader->SetUniform("color", material->base_color);
-
+    if (material->shader_type == ShaderType::kPhong) {
+        shader->SetUniform("camera_position", camera.position);
+        shader->SetUniform("ambient_strength", material->ambient_strength);
+        shader->SetUniform("specular_strength", material->specular_strength);
+        shader->SetUniform("shininess", material->shininess);
+    }
+    if (task.light) {
+        shader->SetUniform("light_direction", task.light->direction);
+        shader->SetUniform("light_color", task.light->color);
+    }
     for (auto& item : task.items) {
         shader->SetUniform("model_matrix", item.world_matrix);
         DrawItem(item, camera);

@@ -32,6 +32,12 @@ inline std::vector<Uniform> g_uniforms = {
     {"view_matrix", "View Matrix", GL_FLOAT_MAT4},
     {"projection_matrix", "Projection Matrix", GL_FLOAT_MAT4},
     {"color", "Color", GL_FLOAT_VEC4},
+    {"camera_position", "Camera Position", GL_FLOAT_VEC3},
+    {"light_direction", "Light Direction", GL_FLOAT_VEC3},
+    {"light_color", "Light Color", GL_FLOAT_VEC3},
+    {"ambient_strength", "Ambient Strength", GL_FLOAT},
+    {"specular_strength", "Specular Strength", GL_FLOAT},
+    {"shininess", "Shininess", GL_FLOAT},
 };
 
 inline std::vector<UniformBlock> g_uniform_blocks = {};
@@ -42,6 +48,7 @@ using ShaderID = core::ID<Shader>;
 
 enum class ShaderType : std::uint8_t {
     kBasic,
+    kPhong,
     kPBR,
 };
 

@@ -17,7 +17,7 @@ struct OrbitController {
 
     glm::vec3 target;
     float yaw{0.0f}, pitch{0.0f};
-    float rotate_sensitivity{0.1f}, zoom_sensitivity{0.15f};
+    float rotate_sensitivity{0.15f}, zoom_sensitivity{0.15f};
 
 private:
     void Update();

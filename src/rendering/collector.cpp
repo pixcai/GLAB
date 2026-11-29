@@ -1,4 +1,5 @@
 #include "collector.h"
+#include "light.h"
 #include "render_queue.h"
 #include "rendering/material.h"
 #include "scene/components/mesh_component.h"
@@ -11,6 +12,7 @@ namespace glab::rendering {
 void Collector::Collect(scene::Scene& scene, RenderQueue& out_queue) {
     MaterialID material_id;
     std::vector<RenderItem> items;
+    DirectionalLight* light = scene.root.Get<DirectionalLight>();
 
     for (auto& [_, node] : scene.nodes) {
         if (auto component = node.Get<scene::MeshComponent>(); component != nullptr) {
@@ -18,7 +20,7 @@ void Collector::Collect(scene::Scene& scene, RenderQueue& out_queue) {
             items.emplace_back(component->mesh_id, node.transform.world_matrix);
         }
     }
-    out_queue.opaque.emplace_back(material_id, std::move(items));
+    out_queue.opaque.emplace_back(material_id, std::move(items), light);
 }
 
 }  // namespace glab::rendering

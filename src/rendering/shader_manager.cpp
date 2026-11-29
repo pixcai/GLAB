@@ -104,21 +104,21 @@ GLuint CompileFiles(std::vector<std::pair<GLenum, std::string>>& files, ShaderFe
 
 }  // namespace
 
-void ShaderManager::Set(std::string name, std::vector<std::pair<GLenum, std::string>> files) {
-    m_files.emplace(name, std::move(files));
+void ShaderManager::Set(ShaderType type, std::vector<std::pair<GLenum, std::string>> files) {
+    m_files.emplace(type, std::move(files));
 }
 
-Shader* ShaderManager::Get(std::string name, ShaderFeature features) {
-    if (!m_files.contains(name)) {
-        spdlog::error("Shader key not found: {}", name);
+Shader* ShaderManager::Get(ShaderType type, ShaderFeature features) {
+    if (!m_files.contains(type)) {
+        spdlog::error("Shader key not found: {}", std::to_underlying(type));
         return nullptr;
     }
 
-    auto key = std::format("{}:{}", name, static_cast<std::uint32_t>(features));
+    auto key = std::format("{}:{}", std::to_underlying(type), static_cast<std::uint32_t>(features));
 
     if (!m_shaders.contains(key)) {
         try {
-            m_shaders.emplace(key, CompileFiles(m_files[name], features));
+            m_shaders.emplace(key, CompileFiles(m_files[type], features));
         } catch (const std::exception& e) {
             spdlog::error("Failed to compile shader: {}", e.what());
             return nullptr;

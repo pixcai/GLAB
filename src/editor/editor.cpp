@@ -2,17 +2,22 @@
 #include "editor/views/outliner.h"
 #include "editor/views/properties.h"
 #include "editor/views/view3d.h"
-#include "resource_factory.h"
-#include "scene/components/mesh_component.h"
+#include "rendering/shader.h"
 
 namespace glab::editor {
 
-Editor::Editor(EventManager* event_manager) : m_context(event_manager, &m_scene_manager) {
-    auto& scene = m_scene_manager.GetActiveScene();
-    auto node = scene.CreateNode();
+Editor::Editor(EventManager* event_manager) {
+    m_shader_manager.Set(rendering::ShaderType::kBasic,
+                         {{GL_VERTEX_SHADER, "mesh.vert"}, {GL_FRAGMENT_SHADER, "mesh.frag"}});
+    m_shader_manager.Set(rendering::ShaderType::kPhong,
+                         {{GL_VERTEX_SHADER, "phong.vert"}, {GL_FRAGMENT_SHADER, "phong.frag"}});
 
-    node.Add<scene::MeshComponent>({ResourceFactory::CreateCube(2.0f), ResourceFactory::CreateMaterial()});
-    scene.AddNode(std::move(node));
+    m_context.event_manager = event_manager;
+    m_context.shader_manager = &m_shader_manager;
+    m_context.scene_manager = &m_scene_manager;
+
+    m_render_context.shader_manager = &m_shader_manager;
+    m_context.render_context = &m_render_context;
 
     m_widgets.emplace_back(std::make_unique<View3D>(m_context));
     m_widgets.emplace_back(std::make_unique<Outliner>());

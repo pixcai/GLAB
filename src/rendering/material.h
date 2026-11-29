@@ -16,9 +16,11 @@ struct Material {
     ShaderType shader_type;
     ShaderFeature features;
     glm::vec4 base_color;
-    float albedo;
     float metallic;
     float roughness;
+    float ambient_strength{0.2f};
+    float specular_strength{0.5f};
+    float shininess{32.0f};
 };
 
 }  // namespace glab::rendering

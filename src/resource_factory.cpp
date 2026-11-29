@@ -13,9 +13,9 @@ mesh::MeshID ResourceFactory::CreateCube(float size) {
     return resource_manager.Create<mesh::Mesh>(std::move(vertices), std::move(indices));
 }
 
-rendering::MaterialID ResourceFactory::CreateMaterial() {
-    return resource_manager.Create<rendering::Material>(rendering::ShaderType::kPBR, rendering::ShaderFeature::Lighting,
-                                                        glm::vec4{1.0f, 0.0f, 0.0f, 1.0f}, 0.5f, 0.5f, 0.5f);
+rendering::MaterialID ResourceFactory::CreateMaterial(rendering::ShaderType type) {
+    return resource_manager.Create<rendering::Material>(type, rendering::ShaderFeature::Lighting,
+                                                        glm::vec4{1.0f, 0.0f, 0.0f, 1.0f}, 0.5f, 0.5f);
 }
 
 }  // namespace glab

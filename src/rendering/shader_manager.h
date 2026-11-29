@@ -31,11 +31,11 @@ public:
     ShaderManager(const ShaderManager& other) = delete;
     ShaderManager& operator=(const ShaderManager& other) = delete;
 
-    void Set(std::string name, std::vector<std::pair<GLenum, std::string>> files);
-    Shader* Get(std::string name, ShaderFeature features = ShaderFeature::None);
+    void Set(ShaderType type, std::vector<std::pair<GLenum, std::string>> files);
+    Shader* Get(ShaderType type, ShaderFeature features = ShaderFeature::None);
 
 private:
-    std::unordered_map<std::string, std::vector<std::pair<GLenum, std::string>>> m_files;
+    std::unordered_map<ShaderType, std::vector<std::pair<GLenum, std::string>>> m_files;
     std::unordered_map<std::string, Shader> m_shaders;
 };
 

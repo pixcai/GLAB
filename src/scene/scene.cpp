@@ -1,5 +1,6 @@
 #include "camera.h"
 #include "node.h"
+#include "rendering/light.h"
 #include "scene.h"
 
 #include <spdlog/spdlog.h>
@@ -10,6 +11,7 @@ Scene::Scene() : id(id_pool.Allocate()), root(CreateNode()) {
     spdlog::debug("Scene(index={}, generation={})", id.index, id.generation);
     root.Add<Camera>({});
     active_camera = root.Get<Camera>();
+    root.Add<rendering::DirectionalLight>({});
 }
 
 Scene::~Scene() {
