@@ -10,8 +10,8 @@ namespace glab::scene {
 
 Scene::Scene() : id(SceneID::Generate()), root(CreateNode()) {
     spdlog::debug("Scene(id={})", id);
-    root.Add<Camera>({});
-    active_camera = root.Get<Camera>();
+    root.Add<rendering::Camera>({});
+    active_camera = root.Get<rendering::Camera>();
     root.Add<rendering::DirectionalLight>({});
 }
 
@@ -42,9 +42,9 @@ void Scene::RemoveNode(NodeID id) {
     nodes.erase(id);
 }
 
-void Scene::SetActiveCamera(Camera* camera) {
+void Scene::SetActiveCamera(rendering::Camera* camera) {
     if (!camera) {
-        active_camera = root.Get<Camera>();
+        active_camera = root.Get<rendering::Camera>();
     } else {
         active_camera = camera;
     }

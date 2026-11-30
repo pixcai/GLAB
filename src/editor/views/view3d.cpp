@@ -1,5 +1,6 @@
 #include "editor/editor_ui.h"
-#include "rendering/compositor.h"
+#include "rendering/render_context.h"
+#include "rendering/renderer.h"
 #include "resource_factory.h"
 #include "scene/camera_controller.h"
 #include "scene/components/mesh_component.h"
@@ -17,7 +18,7 @@ GLsizei last_height = 0;
 
 }  // namespace
 
-View3D::View3D(EditorContext& context) : EditorUI(context), m_compositor(*context.render_context) {
+View3D::View3D(EditorContext& context) : EditorUI(context), m_renderer(*context.render_context) {
     auto& scene = context.scene_manager->GetActiveScene();
     auto node = scene.CreateNode();
 
@@ -47,21 +48,21 @@ void View3D::Render(EditorContext& context) {
             camera.UpdateProjectionMatrix();
             context.render_context->width = width;
             context.render_context->height = height;
-            m_compositor.Resize(width, height);
+            m_renderer.Resize(width, height);
         }
         DrawAddContextMenu();
         DrawObjectContextMenu();
         UpdateCameraInput(camera);
-        m_compositor.BeginFrame();
-        m_compositor.Render(scene);
-        m_compositor.EndFrame();
-        ImGui::Image(m_compositor.GetTexture(), size, ImVec2(0.0f, 1.0f), ImVec2(1.0f, 0.0f));
+        m_renderer.BeginFrame();
+        m_renderer.Render(scene, camera);
+        m_renderer.EndFrame();
+        ImGui::Image(m_renderer.GetTextureID(), size, ImVec2(0.0f, 1.0f), ImVec2(1.0f, 0.0f));
     }
     ImGui::End();
     ImGui::PopStyleVar();
 }
 
-void View3D::UpdateCameraInput(scene::Camera& camera) {
+void View3D::UpdateCameraInput(rendering::Camera& camera) {
     if (!(ImGui::IsWindowHovered() && ImGui::GetIO().WantCaptureMouse)) {
         return;
     }

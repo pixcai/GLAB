@@ -1,6 +1,6 @@
 #include "camera.h"
 
-namespace glab::scene {
+namespace glab::rendering {
 
 Camera::Camera() {
     position = glm::vec3{0.0f, 4.0f, 8.0f};
@@ -33,4 +33,4 @@ glm::vec3 Camera::GetUp() const { return rotation * glm::vec3{0.0f, 1.0f, 0.0f};
 
 glm::vec3 Camera::GetForward() const { return rotation * glm::vec3{0.0f, 0.0f, -1.0f}; }
 
-}  // namespace glab::scene
+}  // namespace glab::rendering

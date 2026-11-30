@@ -1,19 +1,19 @@
 #pragma once
 
-#include "camera.h"
+#include "rendering/camera.h"
 
 #include <glm/glm.hpp>
 
 namespace glab::scene {
 
 struct OrbitController {
-    OrbitController(Camera& camera);
+    OrbitController(rendering::Camera& camera);
 
     void Rotate(float dx, float dy);
     void Pan(float dx, float dy);
     void Zoom(float delta);
 
-    Camera& camera;
+    rendering::Camera& camera;
 
     glm::vec3 target;
     float yaw{0.0f}, pitch{0.0f};

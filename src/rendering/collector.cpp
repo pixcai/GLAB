@@ -1,26 +1,25 @@
 #include "collector.h"
-#include "core/id.h"
 #include "light.h"
 #include "render_queue.h"
+#include "rendering/render_queue.h"
 #include "scene/components/mesh_component.h"
 #include "scene/scene.h"
-
-#include <vector>
 
 namespace glab::rendering {
 
 void Collector::Collect(scene::Scene& scene, RenderQueue& out_queue) {
-    core::ResourceID material_id;
-    std::vector<RenderItem> items;
+    RenderCommand command;
     DirectionalLight* light = scene.root.Get<DirectionalLight>();
 
     for (auto& [_, node] : scene.nodes) {
         if (auto component = node.Get<scene::MeshComponent>(); component != nullptr) {
-            material_id = component->material_id;
-            items.emplace_back(component->mesh_id, node.transform.world_matrix);
+            command.mesh_id = component->mesh_id;
+            command.material_id = component->material_id;
+            command.light = light;
+            command.world_matrix = node.transform.world_matrix;
+            out_queue.Submit(command);
         }
     }
-    out_queue.opaque.emplace_back(material_id, std::move(items), light);
 }
 
 }  // namespace glab::rendering

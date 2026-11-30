@@ -5,7 +5,7 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
 
-namespace glab::scene {
+namespace glab::rendering {
 
 enum class CameraType {
     Perspective,
@@ -44,4 +44,4 @@ struct Camera {
     glm::vec3 GetForward() const;
 };
 
-}  // namespace glab::scene
+}  // namespace glab::rendering

@@ -1,74 +1,26 @@
-#include "material.h"
-#include "mesh/mesh.h"
+#include "camera.h"
 #include "mesh/vertex.h"
-#include "render_queue.h"
 #include "renderer.h"
-#include "rendering/vertex_layout.h"
-#include "resource_manager.h"
-#include "scene/camera.h"
-#include "shader.h"
 
 #include <glad/gl.h>
 #include <spdlog/spdlog.h>
 
 namespace glab::rendering {
 
-MeshRenderer::MeshRenderer(RenderContext& context)
-    : m_context(context), m_buffer_group(mesh::default_layout, 4 * 1024 * 1024, 1024 * 1024) {}
+Renderer::Renderer(RenderContext& context)
+    : m_context(context), m_buffer_group(mesh::default_layout, 4 * 1024 * 1024, 1024 * 1024), m_mesh_pass(m_fbo) {}
 
-void MeshRenderer::BeginFrame() { m_buffer_group.Bind(); }
+void Renderer::BeginFrame() {
+    m_buffer_group.Bind();
 
-void MeshRenderer::Render(const RenderTask& task, const scene::Camera& camera) {
-    auto material = resource_manager.Get<Material>(task.material_id);
-    if (!material) {
-        return;
-    }
-    auto shader = m_context.shader_manager->Get(material->shader_type, material->features);
-    if (!shader) {
-        return;
-    }
-    shader->Use();
-    shader->SetUniform("view_matrix", camera.view_matrix);
-    shader->SetUniform("projection_matrix", camera.projection_matrix);
-    shader->SetUniform("color", material->base_color);
-    if (material->shader_type == ShaderType::kPhong) {
-        shader->SetUniform("camera_position", camera.position);
-        shader->SetUniform("ambient_strength", material->ambient_strength);
-        shader->SetUniform("specular_strength", material->specular_strength);
-        shader->SetUniform("shininess", material->shininess);
-    }
-    if (task.light) {
-        shader->SetUniform("light_direction", task.light->direction);
-        shader->SetUniform("light_color", task.light->color);
-    }
-    for (auto& item : task.items) {
-        shader->SetUniform("model_matrix", item.world_matrix);
-        DrawItem(item, camera);
-    }
+    glClearColor(0.1451f, 0.1647f, 0.1961f, 1.0f);
 }
 
-void MeshRenderer::DrawItem(const RenderItem& item, const scene::Camera& camera) {
-    auto mesh = resource_manager.Get<mesh::Mesh>(item.mesh_id);
-    if (!mesh) {
-        return;
-    }
-
-    auto block = mesh->block;
-
-    if (mesh->is_dirty && mesh->layout_type == VertexLayoutType::kDefault) {
-        if (!block) {
-            block = mesh->block = m_buffer_group.Allocate(mesh->vertices.size(), mesh->indices.size());
-        }
-        spdlog::debug("Prepare upload: {}", glGetError());
-        m_buffer_group.Upload(block->id, mesh->vertices.data(), mesh->vertices.size(), mesh->indices.data(),
-                              mesh->indices.size());
-        mesh->is_dirty = false;
-        spdlog::debug("Upload Mesh(id={})", item.mesh_id);
-    }
-    glDrawElementsBaseVertex(GL_TRIANGLES, block->index_count, GL_UNSIGNED_INT,
-                             reinterpret_cast<void*>(block->index_offset), block->basevertex);
+void Renderer::Render(scene::Scene& scene, const Camera& camera) {
+    m_collector.Collect(scene, m_render_queue);
+    m_mesh_pass.Execute(m_render_queue, camera);
 }
 
-void MeshRenderer::EndFrame() {}
+void Renderer::EndFrame() {}
 
 }  // namespace glab::rendering

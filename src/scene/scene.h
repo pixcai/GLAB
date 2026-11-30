@@ -1,8 +1,8 @@
 #pragma once
 
-#include "camera.h"
 #include "common.h"
 #include "node.h"
+#include "rendering/camera.h"
 
 #include <unordered_map>
 
@@ -17,14 +17,14 @@ struct Scene {
     void RemoveNode(NodeID id);
 
     std::size_t GetNodeCount() const { return nodes.size(); }
-    Camera& GetActiveCamera() { return *root.Get<Camera>(); }
-    void SetActiveCamera(Camera* camera);
+    rendering::Camera& GetActiveCamera() { return *root.Get<rendering::Camera>(); }
+    void SetActiveCamera(rendering::Camera* camera);
 
     SceneID id;
     Node root;
     std::unordered_map<NodeID, Node> nodes;
 
-    Camera* active_camera;
+    rendering::Camera* active_camera;
 };
 
 }  // namespace glab::scene
