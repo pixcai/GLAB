@@ -1,7 +1,7 @@
 #include "collector.h"
+#include "core/id.h"
 #include "light.h"
 #include "render_queue.h"
-#include "rendering/material.h"
 #include "scene/components/mesh_component.h"
 #include "scene/scene.h"
 
@@ -10,7 +10,7 @@
 namespace glab::rendering {
 
 void Collector::Collect(scene::Scene& scene, RenderQueue& out_queue) {
-    MaterialID material_id;
+    core::ResourceID material_id;
     std::vector<RenderItem> items;
     DirectionalLight* light = scene.root.Get<DirectionalLight>();
 

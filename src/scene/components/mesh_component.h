@@ -1,13 +1,12 @@
 #pragma once
 
-#include "mesh/mesh.h"
-#include "rendering/material.h"
+#include "core/id.h"
 
 namespace glab::scene {
 
 struct MeshComponent {
-    mesh::MeshID mesh_id;
-    rendering::MaterialID material_id;
+    core::ResourceID mesh_id;
+    core::ResourceID material_id;
 };
 
 }  // namespace glab::scene

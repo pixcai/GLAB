@@ -69,9 +69,6 @@ struct BufferBlock {
 };
 
 struct RenderBufferGroup {
-    inline static core::IDPool<RenderBufferGroup> id_pool;
-    inline static core::IDPool<BufferBlock> block_id_pool;
-
     RenderBufferGroupID id;
 
     struct Node {

@@ -1,15 +1,15 @@
 #pragma once
 
+#include "core/id.h"
 #include "render_item.h"
 #include "rendering/light.h"
-#include "rendering/material.h"
 
 #include <vector>
 
 namespace glab::rendering {
 
 struct RenderTask {
-    MaterialID material_id;
+    core::ResourceID material_id;
     std::vector<RenderItem> items;
     DirectionalLight* light{nullptr};
 };

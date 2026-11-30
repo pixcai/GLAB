@@ -1,9 +1,9 @@
 #pragma once
 
-#include "core/flat_hash_map.h"
 #include "core/id.h"
 
 #include <memory>
+#include <string>
 #include <typeindex>
 #include <unordered_map>
 
@@ -17,7 +17,7 @@ enum class ResourceStatus {
 
 template <typename T>
 struct Resource {
-    std::unique_ptr<T> data;
+    T data;
     int ref_count{1};
     ResourceStatus status{ResourceStatus::kReady};
 };
@@ -28,69 +28,67 @@ struct IResourceStore {
 
 template <typename T>
 struct ResourceStore : public IResourceStore {
-    inline static core::IDPool<T> id_pool;
-    core::FlatHashMap<core::ID<T>, Resource<T>> resources;
+    std::unordered_map<core::ResourceID, Resource<T>> resources;
+    std::unordered_map<std::string, core::ResourceID> name_id_map;
 };
 
 class ResourceManager {
 public:
     template <typename T>
-    T* Acquire(core::ID<T> id) {
-        if (auto store = GetStore<T>()) {
-            if (auto resource = store->resources.Get(id); resource != nullptr) {
+    void Acquire(core::ResourceID id) {
+        if (auto store = GetStore<T>(); store != nullptr) {
+            if (auto resource = store->resources.find(id); resource != nullptr) {
                 ++resource->ref_count;
-                return resource->data.get();
             }
         }
-        return nullptr;
     }
 
     template <typename T>
-    void Release(core::ID<T> id) {
-        if (auto store = GetStore<T>()) {
-            if (auto resource = store->resources.Get(id); resource != nullptr) {
+    void Release(core::ResourceID id) {
+        if (auto store = GetStore<T>(); store != nullptr) {
+            if (auto resource = store->resources.find(id); resource != nullptr) {
                 if (--resource->ref_count <= 0) {
-                    ResourceStore<T>::id_pool.Deallocate(id);
-                    store->resources->Erase(id);
+                    store->resources.erase(id);
                 }
             }
         }
     }
 
     template <typename T>
-    T* TryGet(core::ID<T> id) {
-        if (auto store = GetStore<T>()) {
-            if (auto resource = store->resources.Get(id); resource != nullptr) {
-                return resource->data.get();
+    T* Get(core::ResourceID id) {
+        if (auto store = GetStore<T>(); store != nullptr) {
+            if (auto it = store->resources.find(id); it != store->resources.end()) {
+                return &it->second.data;
             }
         }
         return nullptr;
     }
 
     template <typename T>
-    core::ID<T> Add(T&& data) {
+    core::ResourceID Add(std::string name, T&& data) {
         auto store = GetStore<T>();
-        auto id = ResourceStore<T>::id_pool.Allocate();
 
         if (!store) {
             m_stores.try_emplace(typeid(T), std::make_unique<ResourceStore<T>>());
             store = GetStore<T>();
         }
-        store->resources.Insert(id, std::make_unique<T>(std::forward<T>(data)));
+        if (auto it = store->name_id_map.find(name); it != store->name_id_map.end()) {
+            return it->second;
+        }
+        auto id = core::ResourceID::Generate();
+        store->resources.try_emplace(id, std::forward<T>(data));
+        store->name_id_map.try_emplace(std::move(name), id);
         return id;
     }
 
-    template <typename T, typename... Args>
-    core::ID<T> Create(Args&&... args) {
-        auto store = GetStore<T>();
-        auto id = ResourceStore<T>::id_pool.Allocate();
-
-        if (!store) {
-            m_stores.try_emplace(typeid(T), std::make_unique<ResourceStore<T>>());
-            store = GetStore<T>();
+    template <typename T>
+    core::ResourceID Find(const std::string& name) {
+        if (auto store = GetStore<T>(); store != nullptr) {
+            if (auto it = store->name_id_map.find(name); it != store->name_id_map.end()) {
+                return it->second;
+            }
         }
-        store->resources.Emplace(id, std::make_unique<T>(std::forward<Args>(args)...));
-        return id;
+        return {};
     }
 
 private:

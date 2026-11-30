@@ -1,3 +1,5 @@
+#include "material.h"
+#include "mesh/mesh.h"
 #include "mesh/vertex.h"
 #include "render_queue.h"
 #include "renderer.h"
@@ -17,7 +19,7 @@ MeshRenderer::MeshRenderer(RenderContext& context)
 void MeshRenderer::BeginFrame() { m_buffer_group.Bind(); }
 
 void MeshRenderer::Render(const RenderTask& task, const scene::Camera& camera) {
-    auto material = resource_manager.TryGet(task.material_id);
+    auto material = resource_manager.Get<Material>(task.material_id);
     if (!material) {
         return;
     }
@@ -46,7 +48,7 @@ void MeshRenderer::Render(const RenderTask& task, const scene::Camera& camera) {
 }
 
 void MeshRenderer::DrawItem(const RenderItem& item, const scene::Camera& camera) {
-    auto mesh = resource_manager.TryGet(item.mesh_id);
+    auto mesh = resource_manager.Get<mesh::Mesh>(item.mesh_id);
     if (!mesh) {
         return;
     }
@@ -61,7 +63,7 @@ void MeshRenderer::DrawItem(const RenderItem& item, const scene::Camera& camera)
         m_buffer_group.Upload(block->id, mesh->vertices.data(), mesh->vertices.size(), mesh->indices.data(),
                               mesh->indices.size());
         mesh->is_dirty = false;
-        spdlog::debug("Upload Mesh(index={}, generation={})", item.mesh_id.index, item.mesh_id.generation);
+        spdlog::debug("Upload Mesh(id={})", item.mesh_id);
     }
     glDrawElementsBaseVertex(GL_TRIANGLES, block->index_count, GL_UNSIGNED_INT,
                              reinterpret_cast<void*>(block->index_offset), block->basevertex);

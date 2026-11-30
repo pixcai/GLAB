@@ -1,3 +1,4 @@
+#include "core/id.h"
 #include "mesh/geometry_helpers.h"
 #include "mesh/mesh.h"
 #include "rendering/material.h"
@@ -8,14 +9,14 @@
 
 namespace glab {
 
-mesh::MeshID ResourceFactory::CreateCube(float size) {
+core::ResourceID ResourceFactory::CreateCube(float size) {
     auto [vertices, indices] = mesh::GeometryHelpers::MakeCube(size);
-    return resource_manager.Create<mesh::Mesh>(std::move(vertices), std::move(indices));
+    return resource_manager.Add<mesh::Mesh>("builtin/cube", {std::move(vertices), std::move(indices)});
 }
 
-rendering::MaterialID ResourceFactory::CreateMaterial(rendering::ShaderType type) {
-    return resource_manager.Create<rendering::Material>(type, rendering::ShaderFeature::Lighting,
-                                                        glm::vec4{1.0f, 0.0f, 0.0f, 1.0f}, 0.5f, 0.5f);
+core::ResourceID ResourceFactory::CreateMaterial(rendering::ShaderType type) {
+    return resource_manager.Add<rendering::Material>(
+        "builtin/phong", {type, rendering::ShaderFeature::Lighting, glm::vec4{0.8f, 0.8f, 0.8f, 1.0f}, 0.5f, 0.5f});
 }
 
 }  // namespace glab

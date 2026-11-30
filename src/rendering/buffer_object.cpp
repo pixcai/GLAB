@@ -106,12 +106,12 @@ RenderBufferObject::RenderBufferObject(const VertexLayout& layout)
 }
 
 RenderBufferGroup::RenderBufferGroup(const VertexLayout& layout, GLsizei vbo_size, GLsizei ebo_size)
-    : id(id_pool.Allocate())
+    : id(RenderBufferGroupID::Generate())
     , m_vao()
     , m_vbo(GL_ARRAY_BUFFER, GL_STATIC_DRAW)
     , m_ebo(GL_ELEMENT_ARRAY_BUFFER, GL_STATIC_DRAW)
     , m_stride(layout.stride) {
-    spdlog::debug("RenderBufferGroup(vbo={}, ebo={})", vbo_size, ebo_size);
+    spdlog::debug("RenderBufferGroup(id={}, vbo={}, ebo={})", id, vbo_size, ebo_size);
     m_vao.Bind();
     m_vbo.Upload(nullptr, vbo_size);
     m_ebo.Upload(nullptr, ebo_size);
@@ -124,7 +124,7 @@ RenderBufferGroup::RenderBufferGroup(const VertexLayout& layout, GLsizei vbo_siz
     m_vbo_root = std::make_shared<Node>();
     m_ebo_root = std::make_shared<Node>();
 
-    auto block_id = block_id_pool.Allocate();
+    auto block_id = BufferBlockID::Generate();
     auto next = std::make_shared<Node>();
     next->id = block_id;
     next->count = vbo_size / m_stride;
@@ -136,17 +136,14 @@ RenderBufferGroup::RenderBufferGroup(const VertexLayout& layout, GLsizei vbo_siz
     m_ebo_root->next = next;
 }
 
-RenderBufferGroup::~RenderBufferGroup() {
-    id_pool.Deallocate(id);
-    spdlog::debug("~RenderBufferGroup()");
-}
+RenderBufferGroup::~RenderBufferGroup() { spdlog::debug("~RenderBufferGroup(id={})", id); }
 
 BufferBlock* RenderBufferGroup::Allocate(std::size_t vertex_count, std::size_t index_count) {
     BufferBlock block;
     block.group_id = id;
 
     auto& current = m_vbo_root->next;
-    auto block_id = block_id_pool.Allocate();
+    auto block_id = BufferBlockID::Generate();
     auto success = false;
 
     while (current) {
@@ -174,7 +171,6 @@ BufferBlock* RenderBufferGroup::Allocate(std::size_t vertex_count, std::size_t i
         current = current->next;
     }
     if (!success) {
-        block_id_pool.Deallocate(block_id);
         return nullptr;
     }
     current = m_ebo_root->next;
@@ -203,10 +199,9 @@ BufferBlock* RenderBufferGroup::Allocate(std::size_t vertex_count, std::size_t i
         current = current->next;
     }
     if (!success) {
-        block_id_pool.Deallocate(block_id);
         return nullptr;
     }
-    spdlog::debug("Allocate block(index={}, generation={})", block.id.index, block.id.generation);
+    spdlog::debug("Allocate block(id={})", block.id);
     m_blocks.insert_or_assign(block.id, std::move(block));
     return &m_blocks[block.id];
 }
@@ -219,7 +214,7 @@ void RenderBufferGroup::Deallocate(BufferBlockID id) {
 
 void RenderBufferGroup::Upload(BufferBlockID id, const void* vertices, std::size_t vertex_count, const void* indices,
                                std::size_t index_count) {
-    spdlog::debug("Upload block(index={}, generation={})", id.index, id.generation);
+    spdlog::debug("Upload block(id={})", id);
     spdlog::debug("Blocks count: {}", m_blocks.size());
     if (auto block = m_blocks.find(id); block != m_blocks.end()) {
         if (block->second.vertex_count < vertex_count || block->second.index_count < index_count) {

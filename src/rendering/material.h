@@ -1,16 +1,11 @@
 #pragma once
 
-#include "core/id.h"
 #include "rendering/shader_manager.h"
 #include "shader.h"
 
 #include <glm/glm.hpp>
 
 namespace glab::rendering {
-
-struct Material;
-
-using MaterialID = core::ID<Material>;
 
 struct Material {
     ShaderType shader_type;

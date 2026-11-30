@@ -1,14 +1,8 @@
 #pragma once
 
-namespace glab {
+#include "scene/scene.h"
 
-namespace scene {
-
-class Scene;
-
-}
-
-namespace rendering {
+namespace glab::rendering {
 
 struct RenderQueue;
 
@@ -16,6 +10,4 @@ struct Collector {
     void Collect(scene::Scene& scene, RenderQueue& out_queue);
 };
 
-}  // namespace rendering
-
-}  // namespace glab
+}  // namespace glab::rendering

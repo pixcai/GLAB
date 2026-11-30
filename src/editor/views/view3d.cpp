@@ -22,7 +22,7 @@ View3D::View3D(EditorContext& context) : EditorUI(context), m_compositor(*contex
     auto node = scene.CreateNode();
 
     node.Add<scene::MeshComponent>(
-        {ResourceFactory::CreateCube(2.0f), ResourceFactory::CreateMaterial(rendering::ShaderType::kPhong)});
+        {ResourceFactory::CreateCube(), ResourceFactory::CreateMaterial(rendering::ShaderType::kPhong)});
     scene.AddNode(std::move(node));
 }
 

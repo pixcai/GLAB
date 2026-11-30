@@ -1,4 +1,5 @@
 #include "camera.h"
+#include "common.h"
 #include "node.h"
 #include "rendering/light.h"
 #include "scene.h"
@@ -7,17 +8,14 @@
 
 namespace glab::scene {
 
-Scene::Scene() : id(id_pool.Allocate()), root(CreateNode()) {
-    spdlog::debug("Scene(index={}, generation={})", id.index, id.generation);
+Scene::Scene() : id(SceneID::Generate()), root(CreateNode()) {
+    spdlog::debug("Scene(id={})", id);
     root.Add<Camera>({});
     active_camera = root.Get<Camera>();
     root.Add<rendering::DirectionalLight>({});
 }
 
-Scene::~Scene() {
-    spdlog::debug("~Scene(index={}, generation={})", id.index, id.generation);
-    id_pool.Deallocate(id);
-}
+Scene::~Scene() { spdlog::debug("~Scene(id={})", id); }
 
 Node Scene::CreateNode() { return {}; }
 
@@ -25,7 +23,7 @@ void Scene::AddNode(Node&& node) {
     if (!node.id.IsValid() || nodes.contains(node.id)) {
         return;
     }
-    spdlog::debug("AddNode(index={}, generation={})", node.id.index, node.id.generation);
+    spdlog::debug("AddNode(id={})", node.id.value);
     root.children.push_back(node.id);
     node.parent = root.id;
     nodes.insert_or_assign(node.id, std::move(node));

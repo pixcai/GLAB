@@ -1,14 +1,13 @@
 #pragma once
 
-#include "mesh/mesh.h"
-#include "rendering/material.h"
+#include "core/id.h"
 #include "rendering/shader.h"
 
 namespace glab {
 
 struct ResourceFactory {
-    static mesh::MeshID CreateCube(float size);
-    static rendering::MaterialID CreateMaterial(rendering::ShaderType type);
+    static core::ResourceID CreateCube(float size = 2.0f);
+    static core::ResourceID CreateMaterial(rendering::ShaderType type);
 };
 
 }  // namespace glab

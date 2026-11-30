@@ -1,21 +1,14 @@
 #pragma once
 
 #include "camera.h"
-#include "core/id.h"
+#include "common.h"
 #include "node.h"
 
 #include <unordered_map>
 
 namespace glab::scene {
 
-class Scene;
-
-using SceneID = core::ID<Scene>;
-
-class Scene {
-public:
-    static inline core::IDPool<Scene> id_pool;
-
+struct Scene {
     Scene();
     ~Scene();
 

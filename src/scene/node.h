@@ -1,6 +1,6 @@
 #pragma once
 
-#include "core/id.h"
+#include "common.h"
 #include "math/transform.h"
 
 #include <any>
@@ -9,13 +9,7 @@
 
 namespace glab::scene {
 
-class Node;
-
-using NodeID = core::ID<Node>;
-
 struct Node {
-    inline static core::IDPool<Node> id_pool;
-
     Node();
     ~Node();
 
