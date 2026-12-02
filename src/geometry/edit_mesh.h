@@ -2,7 +2,7 @@
 
 #include "core/id.h"
 
-namespace glab::mesh {
+namespace glab::geometry {
 
 struct Mesh;
 struct EditMesh;
@@ -14,4 +14,4 @@ struct EditMesh {
     Mesh* mesh;
 };
 
-}  // namespace glab::mesh
+}  // namespace glab::geometry

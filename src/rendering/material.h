@@ -2,7 +2,6 @@
 
 #include "core/id.h"
 #include "core/resource.h"
-#include "shader.h"
 
 #include <any>
 #include <string>
@@ -12,14 +11,22 @@
 
 namespace glab::rendering {
 
-struct Material;
+struct MaterialAsset : core::Asset<MaterialAsset> {
+    std::unordered_map<std::string, std::any> properties;
+};
 
-using MaterialID = core::ID<Material>;
+enum class MaterialModel {
+    Principled,
+    Unlit,
+};
 
 struct Material {
-    MaterialID id;
-    core::MaterialAssetID asset_id;
-    ShaderID shader_id;
+    using id_type = core::ID<Material>;
+    using asset_type = MaterialAsset;
+
+    id_type id;
+    asset_type::id_type asset_id;
+    MaterialModel model{MaterialModel::Principled};
     std::unordered_map<std::string, std::any> overrides;
     glm::vec4 base_color;
     float metallic;
@@ -28,5 +35,7 @@ struct Material {
     float specular_strength{0.5f};
     float shininess{32.0f};
 };
+
+using MaterialID = Material::id_type;
 
 }  // namespace glab::rendering

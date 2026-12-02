@@ -2,26 +2,17 @@
 
 #include <format>
 
-#include <glad/gl.h>
 #include <imgui.h>
 #include <imgui_impl_glfw.h>
 #include <imgui_impl_opengl3.h>
 
 namespace glab {
 
-EditorShell::EditorShell(EventManager* event_manager) : m_event_manager(event_manager), m_editor(event_manager) {
-    glEnable(GL_DEPTH_TEST);
-    glViewport(0, 0, 1920, 1080);
-}
+EditorShell::EditorShell(EventManager* event_manager) : m_event_manager(event_manager), m_editor(event_manager) {}
 
 EditorShell::~EditorShell() {}
 
-void EditorShell::BeginFrame() {
-    glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
-    m_editor.BeginFrame();
-}
+void EditorShell::BeginFrame() { m_editor.BeginFrame(); }
 
 void EditorShell::Render() {
     RenderMainMenuBar();

@@ -1,7 +1,9 @@
 #pragma once
 
 #include "core/id.h"
+#include "core/resource.h"
 
+#include <filesystem>
 #include <string>
 #include <unordered_map>
 #include <variant>
@@ -42,14 +44,15 @@ inline std::vector<Uniform> g_uniforms = {
 
 inline std::vector<UniformBlock> g_uniform_blocks = {};
 
-class Shader;
-
-using ShaderID = core::ID<Shader>;
-
 enum class ShaderType : std::uint8_t {
     kBasic,
     kPhong,
     kPBR,
+};
+
+struct ShaderAsset : core::Asset<ShaderAsset> {
+    std::unordered_map<GLenum, std::string> caches;
+    std::unordered_map<GLenum, std::filesystem::path> stages;
 };
 
 class Shader {
@@ -71,12 +74,18 @@ public:
     const std::unordered_map<std::string, UniformBlock>& GetUniformBlocks() const { return m_uniform_blocks; }
 
 public:
-    ShaderID id;
+    using id_type = core::ID<Shader>;
+    using asset_type = ShaderAsset;
+
+    id_type id;
+    asset_type::id_type asset_id;
 
 private:
     GLuint m_program;
     std::unordered_map<std::string, Uniform> m_uniforms;
     std::unordered_map<std::string, UniformBlock> m_uniform_blocks;
 };
+
+using ShaderID = Shader::id_type;
 
 }  // namespace glab::rendering

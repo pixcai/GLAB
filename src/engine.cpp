@@ -1,5 +1,6 @@
 #include "editor_shell.h"
 #include "engine.h"
+#include "resource_manager.h"
 
 #include <memory>
 #include <stdexcept>
@@ -54,10 +55,13 @@ Engine::Engine(const char* title, int width, int height) {
     ImGui_ImplGlfw_InitForOpenGL(m_window, true);
     ImGui_ImplOpenGL3_Init("#version 410 core");
 
+    ResourceManager::Init();
     m_editor_shell = std::make_unique<EditorShell>(&m_event_manager);
 }
 
 Engine::~Engine() {
+    ResourceManager::Shutdown();
+
     ImGui_ImplOpenGL3_Shutdown();
     ImGui_ImplGlfw_Shutdown();
     ImGui::DestroyContext();

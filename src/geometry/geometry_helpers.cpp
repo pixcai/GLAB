@@ -6,7 +6,7 @@
 
 #include <glm/glm.hpp>
 
-namespace glab::mesh {
+namespace glab::geometry {
 
 Geometry GeometryHelpers::MakeCube(float size) {
     float half_size{size / 2.0f};
@@ -92,4 +92,4 @@ Geometry GeometryHelpers::MakeCube(float size) {
     // clang-format on
 }
 
-}  // namespace glab::mesh
+}  // namespace glab::geometry

@@ -2,10 +2,10 @@
 
 #include "geometry.h"
 
-namespace glab::mesh {
+namespace glab::geometry {
 
 struct GeometryHelpers {
     static Geometry MakeCube(float size);
 };
 
-}  // namespace glab::mesh
+}  // namespace glab::geometry

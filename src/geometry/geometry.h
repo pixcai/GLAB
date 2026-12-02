@@ -4,11 +4,11 @@
 
 #include <vector>
 
-namespace glab::mesh {
+namespace glab::geometry {
 
 struct Geometry {
     std::vector<Vertex> vertices;
     std::vector<std::uint32_t> indices;
 };
 
-}  // namespace glab::mesh
+}  // namespace glab::geometry

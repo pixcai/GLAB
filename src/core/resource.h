@@ -1,14 +1,11 @@
 #pragma once
 
 #include "id.h"
-#include "mesh/geometry.h"
 
-#include <any>
-#include <filesystem>
 #include <string>
-#include <unordered_map>
+#include <utility>
 
-#include <glad/gl.h>
+#include <spdlog/spdlog.h>
 
 namespace glab::core {
 
@@ -18,37 +15,24 @@ enum class ResourceStatus {
     Unloaded,
 };
 
-template <typename AssetT>
+template <typename T>
+struct Asset {
+    using id_type = SlotID<T>;
+
+    Asset(std::string key) : key(std::move(key)) {}
+    virtual ~Asset() = default;
+
+    std::string key;
+};
+
+template <typename T>
 struct Resource {
-    AssetT asset;
+    Resource(T&& asset) : asset(std::move(asset)) { spdlog::debug("Create Resource(key={})", this->asset.key); }
+    ~Resource() { spdlog::debug("Destroy Resource(key={})", this->asset.key); }
+
+    T asset;
     int ref_count{0};
     ResourceStatus status{ResourceStatus::Ready};
 };
-
-struct IAsset {
-    std::string key;
-    virtual ~IAsset() = default;
-};
-
-struct MeshAsset : public IAsset {
-    mesh::Geometry geometry;
-};
-
-struct MaterialAsset : public IAsset {
-    std::unordered_map<std::string, std::any> params;
-};
-
-struct TextureAsset : public IAsset {
-    std::filesystem::path path;
-};
-
-struct ShaderAsset : public IAsset {
-    std::unordered_map<GLenum, std::filesystem::path> stages;
-};
-
-using MeshAssetID = SlotID<MeshAsset>;
-using MaterialAssetID = SlotID<MaterialAsset>;
-using TextureAssetID = SlotID<TextureAsset>;
-using ShaderAssetID = SlotID<ShaderAsset>;
 
 }  // namespace glab::core
