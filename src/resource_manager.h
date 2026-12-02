@@ -1,108 +1,136 @@
 #pragma once
 
 #include "core/id.h"
+#include "core/resource.h"
+#include "mesh/mesh.h"
+#include "rendering/material.h"
+#include "rendering/shader.h"
+#include "rendering/texture.h"
 
 #include <memory>
 #include <string>
-#include <typeindex>
+#include <string_view>
 #include <unordered_map>
 
 namespace glab {
 
-enum class ResourceStatus {
-    kLoading,
-    kReady,
-    kUnloading,
-};
-
-template <typename T>
-struct Resource {
-    T data;
-    int ref_count{1};
-    ResourceStatus status{ResourceStatus::kReady};
-};
-
-struct IResourceStore {
-    virtual ~IResourceStore() = default;
-};
-
-template <typename T>
-struct ResourceStore : public IResourceStore {
-    std::unordered_map<core::ResourceID, Resource<T>> resources;
-    std::unordered_map<std::string, core::ResourceID> name_id_map;
-};
-
-class ResourceManager {
+template <typename AssetT>
+class ResourceStore {
 public:
-    template <typename T>
-    void Acquire(core::ResourceID id) {
-        if (auto store = GetStore<T>(); store != nullptr) {
-            if (auto resource = store->resources.find(id); resource != nullptr) {
-                ++resource->ref_count;
-            }
-        }
-    }
+    using AssetID = core::SlotID<AssetT>;
 
-    template <typename T>
-    void Release(core::ResourceID id) {
-        if (auto store = GetStore<T>(); store != nullptr) {
-            if (auto resource = store->resources.find(id); resource != nullptr) {
-                if (--resource->ref_count <= 0) {
-                    store->resources.erase(id);
-                }
-            }
-        }
-    }
-
-    template <typename T>
-    T* Get(core::ResourceID id) {
-        if (auto store = GetStore<T>(); store != nullptr) {
-            if (auto it = store->resources.find(id); it != store->resources.end()) {
-                return &it->second.data;
-            }
+    AssetT* Get(AssetID id) {
+        if (m_id_pool.Contains(id)) {
+            return &m_resources[id.index]->asset;
         }
         return nullptr;
     }
 
-    template <typename T>
-    core::ResourceID Add(std::string name, T&& data) {
-        auto store = GetStore<T>();
-
-        if (!store) {
-            m_stores.try_emplace(typeid(T), std::make_unique<ResourceStore<T>>());
-            store = GetStore<T>();
+    AssetT* Get(std::string_view key) {
+        if (auto it = m_key_id_map.find(std::string(key)); it != m_key_id_map.end()) {
+            return Get(it->second);
         }
-        if (auto it = store->name_id_map.find(name); it != store->name_id_map.end()) {
+        return nullptr;
+    }
+
+    AssetID Add(AssetT&& asset) {
+        if (auto it = m_key_id_map.find(asset.key); it != m_key_id_map.end()) {
+            auto& resource = m_resources[it->second.index];
+            resource->asset = std::move(asset);
             return it->second;
         }
-        auto id = core::ResourceID::Generate();
-        store->resources.try_emplace(id, std::forward<T>(data));
-        store->name_id_map.try_emplace(std::move(name), id);
+        auto id = m_id_pool.Acquire();
+        auto resource = std::make_unique<core::Resource<AssetT>>(std::move(asset));
+        m_key_id_map.try_emplace(asset.key, id);
+        if (id.index < m_resources.size()) {
+            m_resources[id.index] = std::move(resource);
+        } else {
+            m_resources.emplace_back(std::move(resource));
+        }
         return id;
     }
 
-    template <typename T>
-    core::ResourceID Find(const std::string& name) {
-        if (auto store = GetStore<T>(); store != nullptr) {
-            if (auto it = store->name_id_map.find(name); it != store->name_id_map.end()) {
-                return it->second;
-            }
+    void Remove(AssetID id) {
+        if (!m_id_pool.Contains(id)) {
+            return;
         }
-        return {};
+        m_id_pool.Release(id);
+        m_key_id_map.erase(m_resources[id.index]->key);
+        m_resources[id.index] = nullptr;
+    }
+
+    void Remove(std::string_view key) {
+        if (auto it = m_key_id_map.find(std::string(key)); it != m_key_id_map.end()) {
+            Remove(it->second);
+        }
+    }
+
+    int Incref(AssetID id) {
+        if (!m_id_pool.Contains(id)) {
+            return 0;
+        }
+        return ++m_resources[id.index]->ref_count;
+    }
+
+    int Deref(AssetID id) {
+        if (!m_id_pool.Contains(id)) {
+            return 0;
+        }
+        auto ref_count = --m_resources[id.index]->ref_count;
+        if (ref_count <= 0) {
+            Erase(id);
+        }
+        return ref_count;
     }
 
 private:
-    template <typename T>
-    ResourceStore<T>* GetStore() {
-        if (auto it = m_stores.find(typeid(T)); it != m_stores.end()) {
-            return static_cast<ResourceStore<T>*>(it->second.get());
-        }
-        return nullptr;
-    }
+    inline static core::IDPool<AssetID> m_id_pool;
 
-    std::unordered_map<std::type_index, std::unique_ptr<IResourceStore>> m_stores;
+    std::unordered_map<std::string, AssetID> m_key_id_map;
+    std::vector<std::unique_ptr<core::Resource<AssetT>>> m_resources;
 };
 
-inline ResourceManager resource_manager;
+struct MeshManager {
+    static ResourceStore<core::MeshAsset>& GetStore() { return m_store; }
+    static mesh::Mesh* Get(mesh::MeshID id);
+    static mesh::Mesh* Create(core::MeshAssetID asset_id);
+    static void Destroy(mesh::MeshID id);
+
+private:
+    inline static ResourceStore<core::MeshAsset> m_store;
+    inline static std::unordered_map<mesh::MeshID, mesh::Mesh> m_meshes;
+};
+
+struct MaterialManager {
+    static ResourceStore<core::MaterialAsset>& GetStore() { return m_store; }
+    static rendering::Material* Get(rendering::MaterialID id);
+    static rendering::Material* Create(core::MaterialAssetID asset_id);
+    static void Destroy(rendering::MaterialID id);
+
+private:
+    inline static ResourceStore<core::MaterialAsset> m_store;
+    inline static std::unordered_map<rendering::MaterialID, rendering::Material> m_materials;
+};
+
+struct TextureManager {
+    static ResourceStore<core::TextureAsset>& GetStore() { return m_store; }
+    static rendering::Texture* Get(rendering::TextureID id);
+    static rendering::Texture* Create(core::TextureAssetID asset_id);
+    static void Destroy(rendering::TextureID id);
+
+private:
+    inline static ResourceStore<core::TextureAsset> m_store;
+    inline static std::unordered_map<rendering::TextureID, rendering::Texture> m_textures;
+};
+
+struct ShaderManager {
+    static ResourceStore<core::ShaderAsset>& GetStore() { return m_store; }
+    static rendering::Shader* Get(rendering::ShaderID id);
+    static rendering::Shader* GetOrCreate(std::string key);
+
+private:
+    inline static ResourceStore<core::ShaderAsset> m_store;
+    inline static std::unordered_map<rendering::ShaderID, rendering::Shader> m_shaders;
+};
 
 }  // namespace glab

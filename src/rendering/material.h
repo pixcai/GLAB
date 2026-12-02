@@ -1,15 +1,26 @@
 #pragma once
 
-#include "rendering/shader_manager.h"
+#include "core/id.h"
+#include "core/resource.h"
 #include "shader.h"
+
+#include <any>
+#include <string>
+#include <unordered_map>
 
 #include <glm/glm.hpp>
 
 namespace glab::rendering {
 
+struct Material;
+
+using MaterialID = core::ID<Material>;
+
 struct Material {
-    ShaderType shader_type;
-    ShaderFeature features;
+    MaterialID id;
+    core::MaterialAssetID asset_id;
+    ShaderID shader_id;
+    std::unordered_map<std::string, std::any> overrides;
     glm::vec4 base_color;
     float metallic;
     float roughness;

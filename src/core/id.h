@@ -40,19 +40,19 @@ struct SlotID {
 
 template <typename T>
 struct IDPool {
-    using Index = SlotID<T>::Index;
-    using Generation = SlotID<T>::Generation;
+    using Index = T::Index;
+    using Generation = T::Generation;
 
-    ID<T> Allocate() {
+    T Acquire() {
         Index index;
 
-        if (m_next_index != SlotID<T>::kInvalidIndex) {
+        if (m_next_index != T::kInvalidIndex) {
             index = m_next_index;
 
             auto& slot = m_slots[index];
 
             m_next_index = slot.next_index;
-            slot.next_index = SlotID<T>::kInvalidIndex;
+            slot.next_index = T::kInvalidIndex;
             slot.occupied = true;
         } else {
             index = m_slots.size();
@@ -61,7 +61,7 @@ struct IDPool {
         return {index, m_slots[index].generation};
     }
 
-    void Deallocate(SlotID<T> id) {
+    void Release(T id) {
         if (!Contains(id)) {
             return;
         }
@@ -74,7 +74,7 @@ struct IDPool {
         m_next_index = id.index;
     }
 
-    bool Contains(SlotID<T> id) const {
+    bool Contains(T id) const {
         if (!id.IsValid() || id.index >= m_slots.size()) {
             return false;
         }
@@ -85,23 +85,13 @@ struct IDPool {
 private:
     struct Slot {
         bool occupied{false};
-        Index next_index{SlotID<T>::kInvalidIndex};
+        Index next_index{T::kInvalidIndex};
         Generation generation{0};
     };
 
     std::vector<Slot> m_slots;
-    Index m_next_index{SlotID<T>::kInvalidIndex};
+    Index m_next_index{T::kInvalidIndex};
 };
-
-namespace id_tag {
-
-struct Event;
-struct Resource;
-
-};  // namespace id_tag
-
-using EventID = ID<id_tag::Event>;
-using ResourceID = ID<id_tag::Resource>;
 
 }  // namespace glab::core
 

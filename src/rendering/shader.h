@@ -70,6 +70,9 @@ public:
 
     const std::unordered_map<std::string, UniformBlock>& GetUniformBlocks() const { return m_uniform_blocks; }
 
+public:
+    ShaderID id;
+
 private:
     GLuint m_program;
     std::unordered_map<std::string, Uniform> m_uniforms;

@@ -1,8 +1,15 @@
 #pragma once
 
+#include "core/id.h"
+#include "core/resource.h"
+
 #include <glad/gl.h>
 
 namespace glab::rendering {
+
+class Texture;
+
+using TextureID = core::ID<Texture>;
 
 class Texture {
 public:
@@ -10,6 +17,9 @@ public:
         RGBA8,
         Depth24,
     };
+
+    TextureID id;
+    core::TextureAssetID asset_id;
 
     Texture() : Texture(GL_TEXTURE_2D, Format::RGBA8) {}
     Texture(GLenum target, Format format);

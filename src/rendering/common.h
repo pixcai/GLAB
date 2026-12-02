@@ -2,7 +2,8 @@
 
 namespace glab::rendering {
 
-struct Mesh;
 struct Material;
+
+class Renderer;
 
 }  // namespace glab::rendering
