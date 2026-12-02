@@ -22,7 +22,6 @@ public:
 private:
     rendering::ShaderManager m_shader_manager;
     scene::SceneManager m_scene_manager;
-    rendering::RenderContext m_render_context;
     EditorContext m_context;
     std::vector<std::unique_ptr<EditorUI>> m_widgets;
 };

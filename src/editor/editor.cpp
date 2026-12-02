@@ -13,11 +13,7 @@ Editor::Editor(EventManager* event_manager) {
                          {{GL_VERTEX_SHADER, "phong.vert"}, {GL_FRAGMENT_SHADER, "phong.frag"}});
 
     m_context.event_manager = event_manager;
-    m_context.shader_manager = &m_shader_manager;
     m_context.scene_manager = &m_scene_manager;
-
-    m_render_context.shader_manager = &m_shader_manager;
-    m_context.render_context = &m_render_context;
 
     m_widgets.emplace_back(std::make_unique<View3D>(m_context));
     m_widgets.emplace_back(std::make_unique<Outliner>());

@@ -1,6 +1,6 @@
-#include "camera.h"
 #include "common.h"
 #include "node.h"
+#include "rendering/camera.h"
 #include "rendering/light.h"
 #include "scene.h"
 

@@ -1,4 +1,5 @@
 #include "camera_controller.h"
+#include "rendering/camera.h"
 
 #include <cmath>
 
@@ -7,7 +8,7 @@
 
 namespace glab::scene {
 
-OrbitController::OrbitController(Camera& camera) : camera(camera) {
+OrbitController::OrbitController(rendering::Camera& camera) : camera(camera) {
     auto forward = camera.GetForward();
     target = camera.position + forward * camera.distance;
     yaw = glm::degrees(std::atan2(-forward.x, -forward.z));
@@ -24,7 +25,7 @@ void OrbitController::Rotate(float dx, float dy) {
 void OrbitController::Pan(float dx, float dy) {
     float world_per_pixel;
 
-    if (camera.type == CameraType::Perspective) {
+    if (camera.type == rendering::CameraType::Perspective) {
         world_per_pixel = 2.0f * camera.distance * glm::tan(glm::radians(camera.fovy) * 0.5) / camera.height;
     } else {
         world_per_pixel = camera.ortho_size / camera.height;

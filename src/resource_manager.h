@@ -55,7 +55,7 @@ public:
             return;
         }
         m_id_pool.Release(id);
-        m_key_id_map.erase(m_resources[id.index]->key);
+        m_key_id_map.erase(m_resources[id.index]->asset.key);
         m_resources[id.index] = nullptr;
     }
 
@@ -78,7 +78,7 @@ public:
         }
         auto ref_count = --m_resources[id.index]->ref_count;
         if (ref_count <= 0) {
-            Erase(id);
+            Remove(id);
         }
         return ref_count;
     }
