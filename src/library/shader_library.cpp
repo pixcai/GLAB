@@ -1,21 +1,19 @@
+#include "rendering/shader.h"
 #include "resource_manager.h"
 
 namespace glab {
 
-rendering::Shader* ShaderManager::Get(rendering::ShaderID id) {
-    if (auto it = m_shaders.find(id); it != m_shaders.end()) {
-        return &it->second;
+ResourceManager::ShaderLibrary::ResourceHandle ResourceManager::ShaderLibrary::Get(std::string_view asset_key,
+                                                                                   int features) {
+    auto asset_id = m_store.GetID(asset_key);
+    if (!m_store.Contains(asset_id)) {
+        return {};
     }
-    return nullptr;
-}
-
-rendering::Shader* ShaderManager::GetOrCreate(std::string key) {
-    auto& store = GetStore();
-    auto asset = store.Get(key);
-    if (!asset) {
-        return nullptr;
-    }
-    return nullptr;
+    rendering::Shader shader{1};
+    shader.id = id_type::Generate();
+    shader.asset_id = asset_id;
+    auto [it, ok] = m_entries.try_emplace(shader.id, std::move(shader));
+    return &it->second;
 }
 
 }  // namespace glab

@@ -1,35 +1,21 @@
 #include "rendering/material.h"
 #include "resource_manager.h"
 
-#include <unordered_map>
-
 namespace glab {
 
-rendering::Material* MaterialManager::Get(rendering::MaterialID id) {
-    if (auto it = m_materials.find(id); it != m_materials.end()) {
-        return &it->second;
+ResourceManager::MaterialLibrary::ResourceHandle ResourceManager::MaterialLibrary::Make(asset_type::id_type asset_id) {
+    if (!m_store.Contains(asset_id)) {
+        return {};
     }
-    return nullptr;
+    rendering::Material material;
+    material.id = id_type::Generate();
+    material.asset_id = asset_id;
+    auto [it, ok] = m_entries.try_emplace(material.id, std::move(material));
+    return &it->second;
 }
 
-rendering::Material* MaterialManager::Create(core::MaterialAssetID asset_id) {
-    auto& store = GetStore();
-    auto asset = store.Get(asset_id);
-    if (!asset) {
-        return nullptr;
-    }
-    auto id = rendering::MaterialID::Generate();
-    m_materials.try_emplace(id, id);
-    store.Incref(asset_id);
-    return Get(id);
-}
-
-void MaterialManager::Destroy(rendering::MaterialID id) {
-    if (auto material = Get(id); material != nullptr) {
-        if (GetStore().Deref(material->asset_id) <= 0) {
-            m_materials.erase(id);
-        }
-    }
+ResourceManager::MaterialLibrary::ResourceHandle ResourceManager::MaterialLibrary::Make(std::string_view asset_key) {
+    return Make(m_store.GetID(asset_key));
 }
 
 }  // namespace glab

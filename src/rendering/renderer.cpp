@@ -1,5 +1,5 @@
 #include "camera.h"
-#include "mesh/vertex.h"
+#include "geometry/vertex.h"
 #include "renderer.h"
 
 #include <glad/gl.h>
@@ -7,7 +7,7 @@
 
 namespace glab::rendering {
 
-Renderer::Renderer() : m_buffer_group(mesh::default_layout, 4 * 1024 * 1024, 1024 * 1024), m_mesh_pass(m_fbo) {}
+Renderer::Renderer() : m_buffer_group(geometry::default_layout, 4 * 1024 * 1024, 1024 * 1024), m_mesh_pass(m_fbo) {}
 
 void Renderer::Render(scene::Scene& scene, const Camera& camera) {
     m_buffer_group.Bind();

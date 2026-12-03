@@ -26,14 +26,8 @@ struct Material {
 
     id_type id;
     asset_type::id_type asset_id;
-    MaterialModel model{MaterialModel::Principled};
     std::unordered_map<std::string, std::any> overrides;
-    glm::vec4 base_color;
-    float metallic;
-    float roughness;
-    float ambient_strength{0.2f};
-    float specular_strength{0.5f};
-    float shininess{32.0f};
+    MaterialModel model{MaterialModel::Principled};
 };
 
 using MaterialID = Material::id_type;

@@ -1,8 +1,8 @@
 #pragma once
 
+#include "light.h"
 #include "material.h"
-#include "mesh/mesh.h"
-#include "rendering/light.h"
+#include "mesh.h"
 
 #include <vector>
 
@@ -11,7 +11,7 @@
 namespace glab::rendering {
 
 struct RenderCommand {
-    mesh::MeshID mesh_id;
+    MeshID mesh_id;
     MaterialID material_id;
     glm::mat4 world_matrix;
     DirectionalLight* light{nullptr};

@@ -11,6 +11,7 @@
 #include <string>
 #include <string_view>
 #include <unordered_map>
+#include <utility>
 
 namespace glab {
 
@@ -31,6 +32,13 @@ public:
             return Get(it->second);
         }
         return nullptr;
+    }
+
+    AssetID GetID(std::string_view key) const {
+        if (auto it = m_key_id_map.find(std::string(key)); it != m_key_id_map.end()) {
+            return it->first;
+        }
+        return {};
     }
 
     AssetID Add(Asset&& asset) {
@@ -82,13 +90,82 @@ public:
         return -1;
     }
 
-    void Clear() {}
+    bool Contains(AssetID id) { return m_id_pool.Contains(id); }
+
+    void Clear() {
+        m_key_id_map.clear();
+        m_resources.clear();
+    }
 
 private:
     inline static core::IDPool<AssetID> m_id_pool;
 
     std::unordered_map<std::string, AssetID> m_key_id_map;
     std::vector<std::unique_ptr<core::Resource<Asset>>> m_resources;
+};
+
+template <typename T>
+struct ResourceLibrary {
+    using id_type = typename T::id_type;
+    using asset_type = typename T::asset_type;
+
+    static void Init() {}
+
+    static void Shutdown() { Clear(); }
+
+    static void Clear() {
+        m_store.Clear();
+        m_entries.clear();
+    }
+
+    static asset_type::id_type Add(asset_type&& asset) { return m_store.Add(std::move(asset)); }
+
+    static T* Get(id_type id) {
+        if (auto it = m_entries.find(id); it != m_entries.end()) {
+            return &it->second;
+        }
+        return nullptr;
+    }
+
+    struct ResourceHandle {
+        ResourceHandle() {}
+        ResourceHandle(T* item) : m_item(item) { m_store.Incref(m_item->asset_id); }
+
+        ~ResourceHandle() {
+            if (m_item) {
+                Destroy(m_item);
+                m_item = nullptr;
+            }
+        }
+
+        ResourceHandle(const ResourceHandle& other) = delete;
+        ResourceHandle& operator=(const ResourceHandle& other) = delete;
+
+        ResourceHandle(ResourceHandle&& other) noexcept : m_item(std::exchange(other.m_item, nullptr)) {}
+        ResourceHandle& operator=(ResourceHandle&& other) noexcept {
+            if (this == &other) {
+                return *this;
+            }
+            m_item = std::exchange(other.m_item, nullptr);
+        }
+
+        bool IsValid() const { return m_item != nullptr; }
+
+        T* operator->() { return m_item; }
+        const T* operator->() const { return m_item; }
+
+    private:
+        T* m_item{nullptr};
+    };
+
+protected:
+    static void Destroy(T* item) {
+        m_store.Deref(item->asset_id);
+        m_entries.erase(item->id);
+    }
+
+    inline static ResourceStore<asset_type> m_store;
+    inline static std::unordered_map<id_type, T> m_entries;
 };
 
 struct ResourceManager {
@@ -106,58 +183,36 @@ struct ResourceManager {
         ShaderLibrary::Shutdown();
     }
 
-    struct IResourceLibrary {
-        virtual ~IResourceLibrary() = default;
-    };
-
-    template <typename T>
-    struct ResourceLibrary : public IResourceLibrary {
-        using id_type = typename T::id_type;
-        using asset_type = typename T::asset_type;
-
-        static void Init() {}
-
-        static void Shutdown() {
-            m_store.Clear();
-            m_entries.clear();
-        }
-
-        static T* Get(id_type id) {
-            if (auto it = m_entries.find(id); it != m_entries.end()) {
-                return &it->second;
-            }
-            return nullptr;
-        }
-
-        static void Destroy(id_type id) {
-            if (auto it = m_entries.find(id); it != m_entries.end()) {
-                m_store.Deref(it->second.asset_id);
-                m_entries.erase(it);
-            }
-        }
-
-    private:
-        inline static ResourceStore<asset_type> m_store;
-        inline static std::unordered_map<id_type, T> m_entries;
-    };
-
     struct MeshLibrary : ResourceLibrary<rendering::Mesh> {
-        static rendering::Mesh* Make(asset_type::id_type asset_id) { return nullptr; }
-        static rendering::Mesh* Make(std::string_view asset_key) { return nullptr; }
+        static ResourceHandle Make(asset_type::id_type asset_id);
+        static ResourceHandle Make(std::string_view asset_key);
     };
 
     struct MaterialLibrary : ResourceLibrary<rendering::Material> {
-        static rendering::Material* Make(asset_type::id_type asset_id) { return nullptr; }
-        static rendering::Material* Make(std::string_view asset_key) { return nullptr; }
+        static ResourceHandle Make(asset_type::id_type asset_id);
+        static ResourceHandle Make(std::string_view asset_key);
     };
 
     struct TextureLibrary : ResourceLibrary<rendering::Texture> {
-        static rendering::Texture* Make(asset_type::id_type asset_id) { return nullptr; }
-        static rendering::Texture* Make(std::string_view asset_key) { return nullptr; }
+        static ResourceHandle Make(asset_type::id_type asset_id);
+        static ResourceHandle Make(std::string_view asset_key);
     };
 
     struct ShaderLibrary : ResourceLibrary<rendering::Shader> {
-        static rendering::Shader* GetOrCreate(std::string key);
+        static void Clear() {
+            ResourceLibrary<rendering::Shader>::Clear();
+            m_shaders.clear();
+        }
+
+        static ResourceHandle Get(std::string_view key, int features = 0);
+
+    private:
+        static void Destroy(rendering::Shader* shader) {
+            ResourceLibrary<rendering::Shader>::Destroy(shader);
+            m_shaders.erase(shader->cache_key);
+        }
+
+        inline static std::unordered_map<std::size_t, id_type> m_shaders;
     };
 };
 

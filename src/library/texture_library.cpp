@@ -1,35 +1,21 @@
 #include "rendering/texture.h"
 #include "resource_manager.h"
 
-#include <unordered_map>
-
 namespace glab {
 
-rendering::Texture* TextureManager::Get(rendering::TextureID id) {
-    if (auto it = m_textures.find(id); it != m_textures.end()) {
-        return &it->second;
+ResourceManager::TextureLibrary::ResourceHandle ResourceManager::TextureLibrary::Make(asset_type::id_type asset_id) {
+    if (!m_store.Contains(asset_id)) {
+        return {};
     }
-    return nullptr;
+    rendering::Texture texture;
+    texture.id = id_type::Generate();
+    texture.asset_id = asset_id;
+    auto [it, ok] = m_entries.try_emplace(texture.id, std::move(texture));
+    return &it->second;
 }
 
-rendering::Texture* TextureManager::Create(core::TextureAssetID asset_id) {
-    auto& store = GetStore();
-    auto asset = store.Get(asset_id);
-    if (!asset) {
-        return nullptr;
-    }
-    auto id = rendering::TextureID::Generate();
-    m_textures.try_emplace(id);
-    store.Incref(asset_id);
-    return Get(id);
-}
-
-void TextureManager::Destroy(rendering::TextureID id) {
-    if (auto texture = Get(id); texture != nullptr) {
-        if (GetStore().Deref(texture->asset_id) <= 0) {
-            m_textures.erase(id);
-        }
-    }
+ResourceManager::TextureLibrary::ResourceHandle ResourceManager::TextureLibrary::Make(std::string_view asset_key) {
+    return Make(m_store.GetID(asset_key));
 }
 
 }  // namespace glab

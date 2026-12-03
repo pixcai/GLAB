@@ -79,6 +79,7 @@ public:
 
     id_type id;
     asset_type::id_type asset_id;
+    std::size_t cache_key;
 
 private:
     GLuint m_program;
