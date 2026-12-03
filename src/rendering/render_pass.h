@@ -3,6 +3,7 @@
 #include "framebuffer.h"
 #include "render_context.h"
 #include "render_queue.h"
+#include "shader.h"
 
 #include <string>
 #include <unordered_map>
@@ -42,8 +43,8 @@ struct RenderPassDesc {
     std::vector<RenderTextureKind> outputs;
 };
 
-struct IRenderPass {
-    virtual ~IRenderPass() = default;
+struct RenderPass {
+    virtual ~RenderPass() = default;
     virtual void Execute(RenderContext& context, const RenderQueue& queue) = 0;
 
     std::string name;
@@ -51,7 +52,7 @@ struct IRenderPass {
     ShaderID shader_id;
 };
 
-struct MeshPass : public IRenderPass {
+struct MeshPass : public RenderPass {
     void Execute(RenderContext& context, const RenderQueue& queue) override;
 
 private:

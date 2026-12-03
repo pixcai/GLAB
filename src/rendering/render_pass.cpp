@@ -23,7 +23,7 @@ void MeshPass::Begin(RenderContext& context, const RenderQueue& queue) {
 }
 
 void MeshPass::Draw(RenderContext& context, const RenderCommand& command) {
-    auto mesh = MeshManager::Get(command.mesh_id);
+    auto mesh = ResourceManager::MeshLibrary::Get(command.mesh_id);
     auto block = mesh->block;
     glDrawElementsBaseVertex(GL_TRIANGLES, block->index_count, GL_UNSIGNED_INT,
                              reinterpret_cast<void*>(block->index_offset), block->basevertex);

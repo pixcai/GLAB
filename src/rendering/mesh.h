@@ -10,6 +10,7 @@
 namespace glab::rendering {
 
 struct MeshAsset : core::Asset<MeshAsset> {
+    using core::Asset<MeshAsset>::Asset;
     geometry::Geometry geometry;
 };
 

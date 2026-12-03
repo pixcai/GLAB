@@ -1,8 +1,6 @@
 #include "editor/editor_ui.h"
 #include "rendering/renderer.h"
-#include "resource_factory.h"
 #include "scene/camera_controller.h"
-#include "scene/components/mesh_component.h"
 #include "scene/scene_manager.h"
 #include "view3d.h"
 
@@ -21,8 +19,6 @@ View3D::View3D(EditorContext& context) : EditorUI(context) {
     auto& scene = context.scene_manager->GetActiveScene();
     auto node = scene.CreateNode();
 
-    node.Add<scene::MeshComponent>(
-        {ResourceFactory::CreateCube(), ResourceFactory::CreateMaterial(rendering::ShaderType::kPhong)});
     scene.AddNode(std::move(node));
 }
 

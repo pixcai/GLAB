@@ -36,7 +36,7 @@ public:
 
     AssetID GetID(std::string_view key) const {
         if (auto it = m_key_id_map.find(std::string(key)); it != m_key_id_map.end()) {
-            return it->first;
+            return it->second;
         }
         return {};
     }
@@ -215,5 +215,10 @@ struct ResourceManager {
         inline static std::unordered_map<std::size_t, id_type> m_shaders;
     };
 };
+
+using MeshHandle = ResourceManager::MeshLibrary::ResourceHandle;
+using MaterialHandle = ResourceManager::MaterialLibrary::ResourceHandle;
+using TextureHandle = ResourceManager::TextureLibrary::ResourceHandle;
+using ShaderHandle = ResourceManager::ShaderLibrary::ResourceHandle;
 
 }  // namespace glab

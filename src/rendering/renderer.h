@@ -30,9 +30,9 @@ private:
     RenderQueue m_queue;
     Collector m_collector;
     std::unordered_map<std::string, Texture> m_textures;
-    std::vector<std::unique_ptr<IRenderPass>> m_passes;
+    std::vector<std::unique_ptr<RenderPass>> m_passes;
     std::unordered_map<RenderPassKind, RenderTarget> m_targets;
-    std::unordered_map<RenderPipelineKind, std::vector<IRenderPass*>> m_pipelines;
+    std::unordered_map<RenderPipelineKind, std::vector<RenderPass*>> m_pipelines;
     RenderPipelineKind m_active_pipeline;
 };
 
