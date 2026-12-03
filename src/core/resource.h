@@ -19,7 +19,6 @@ template <typename T>
 struct Asset {
     using id_type = SlotID<T>;
 
-    Asset(std::string key) : key(std::move(key)) {}
     virtual ~Asset() = default;
 
     std::string key;

@@ -179,10 +179,10 @@ protected:
 
 struct ResourceManager {
     static void Init() {
-        MeshLibrary::Init();
-        MaterialLibrary::Init();
-        TextureLibrary::Init();
         ShaderLibrary::Init();
+        TextureLibrary::Init();
+        MaterialLibrary::Init();
+        MeshLibrary::Init();
     }
 
     static void Shutdown() {
@@ -193,10 +193,12 @@ struct ResourceManager {
     }
 
     struct MeshLibrary : ResourceLibrary<rendering::Mesh> {
+        static void Init();
         static ResourceHandle Make(std::string name, std::string_view asset_key);
     };
 
     struct MaterialLibrary : ResourceLibrary<rendering::Material> {
+        static void Init();
         static ResourceHandle Make(std::string name, std::string_view asset_key);
     };
 

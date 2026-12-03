@@ -1,9 +1,10 @@
 #pragma once
 
 #include "common.h"
+#include "component.h"
 #include "math/transform.h"
 
-#include <any>
+#include <memory>
 #include <typeindex>
 #include <unordered_map>
 
@@ -16,32 +17,32 @@ struct Node {
     NodeID id;
     NodeID parent;
     std::vector<NodeID> children;
-    std::unordered_map<std::type_index, std::any> components;
+    std::unordered_map<std::type_index, std::unique_ptr<Component>> components;
 
     math::Transform transform;
 
-    template <typename Component>
-    void Add(Component&& component) {
-        components.insert_or_assign(typeid(Component), std::move(component));
+    template <typename T, typename... Args>
+    void Add(Args&&... args) {
+        components.try_emplace(typeid(T), std::make_unique<T>(std::forward<Args>(args)...));
     }
 
-    template <typename Component>
+    template <typename T>
     void Remove() {
-        components.erase(typeid(Component));
+        components.erase(typeid(T));
     }
 
-    template <typename Component>
-    Component* Get() {
-        if (auto it = components.find(typeid(Component)); it != components.end()) {
-            return &std::any_cast<Component&>(it->second);
+    template <typename T>
+    T* Get() {
+        if (auto it = components.find(typeid(T)); it != components.end()) {
+            return static_cast<T*>(it->second.get());
         }
         return nullptr;
     }
 
-    template <typename Component>
-    const Component* Get() const {
-        if (auto it = components.find(typeid(Component)); it != components.end()) {
-            return &std::any_cast<Component&>(it->second);
+    template <typename T>
+    const T* Get() const {
+        if (auto it = components.find(typeid(T)); it != components.end()) {
+            return static_cast<T*>(it->second.get());
         }
         return nullptr;
     }

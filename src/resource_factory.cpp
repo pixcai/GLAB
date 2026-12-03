@@ -1,2 +1,0 @@
-
-namespace glab {}  // namespace glab

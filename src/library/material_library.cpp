@@ -3,6 +3,12 @@
 
 namespace glab {
 
+void ResourceManager::MaterialLibrary::Init() {
+    asset_type asset;
+    asset.key = "builtin/pricipled_bsdf";
+    Add(std::move(asset));
+}
+
 MaterialHandle ResourceManager::MaterialLibrary::Make(std::string name, std::string_view asset_key) {
     auto asset_id = m_store.GetID(asset_key);
     if (!m_store.Contains(asset_id)) {

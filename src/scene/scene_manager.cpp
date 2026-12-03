@@ -1,19 +1,19 @@
 #include "scene/scene.h"
 #include "scene_manager.h"
 
+#include <memory>
+
 namespace glab::scene {
 
 Scene& SceneManager::CreateScene() {
-    scene::Scene scene;
-    auto id = scene.id;
-
-    m_scenes.insert_or_assign(id, std::move(scene));
-    return m_scenes[id];
+    auto scene = std::make_unique<scene::Scene>();
+    auto [it, ok] = m_scenes.try_emplace(scene->id, std::move(scene));
+    return *it->second;
 }
 
 Scene& SceneManager::GetActiveScene() {
     if (m_active_scene_id.IsValid()) {
-        return m_scenes[m_active_scene_id];
+        return *m_scenes[m_active_scene_id];
     }
     auto& scene = CreateScene();
     m_active_scene_id = scene.id;

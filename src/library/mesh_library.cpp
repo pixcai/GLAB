@@ -1,7 +1,15 @@
+#include "geometry/geometry_helpers.h"
 #include "rendering/mesh.h"
 #include "resource_manager.h"
 
 namespace glab {
+
+void ResourceManager::MeshLibrary::Init() {
+    asset_type asset;
+    asset.key = "builtin/cube";
+    asset.geometry = geometry::GeometryHelpers::MakeCube(2.0f);
+    Add(std::move(asset));
+}
 
 MeshHandle ResourceManager::MeshLibrary::Make(std::string name, std::string_view asset_key) {
     auto asset_id = m_store.GetID(asset_key);

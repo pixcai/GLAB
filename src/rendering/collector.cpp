@@ -9,14 +9,14 @@ namespace glab::rendering {
 
 void Collector::Collect(scene::Scene& scene, RenderQueue& out_queue) {
     RenderCommand command;
-    DirectionalLight* light = scene.root.Get<DirectionalLight>();
+    // DirectionalLight* light = scene.root.Get<DirectionalLight>();
 
     for (auto& [_, node] : scene.nodes) {
-        if (auto component = node.Get<scene::MeshComponent>(); component != nullptr) {
+        if (auto component = node->Get<scene::MeshComponent>(); component != nullptr) {
             command.mesh_id = component->mesh->id;
             command.material_id = component->material->id;
-            command.light = light;
-            command.world_matrix = node.transform.world_matrix;
+            command.light = nullptr;
+            command.world_matrix = node->transform.world_matrix;
             out_queue.Submit(command);
         }
     }
