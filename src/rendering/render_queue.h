@@ -20,6 +20,7 @@ struct RenderCommand {
 struct RenderQueue {
     void Submit(RenderCommand command);
     void Sort();
+    void Clear() { m_commands.clear(); }
 
     auto begin() const noexcept { return m_commands.begin(); }
     auto end() const noexcept { return m_commands.end(); }

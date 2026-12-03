@@ -3,7 +3,7 @@
 #include "framebuffer.h"
 #include "render_context.h"
 #include "render_queue.h"
-#include "shader.h"
+#include "resource_manager.h"
 
 #include <string>
 #include <unordered_map>
@@ -16,31 +16,20 @@ namespace glab::rendering {
 struct RenderTarget {
     GLsizei width, height;
     Framebuffer framebuffer;
-    std::unordered_map<std::string, TextureID> inputs;
-    std::vector<TextureID> outputs;
-};
-
-enum class RenderTextureKind {
-    Color,
-    Depth,
-    Normal,
-    MetallicRoughness,
+    std::unordered_map<std::string, TextureHandle> inputs;
+    std::vector<TextureHandle> outputs;
 };
 
 enum class RenderPassKind {
     Mesh,
-    Shadow,
-    GBuffer,
-    Lighting,
-    Tonemap,
 };
 
 struct RenderPassDesc {
     std::string name;
     RenderPassKind kind;
-    ShaderID shader_id;
-    std::unordered_map<std::string, RenderTextureKind> inputs;
-    std::vector<RenderTextureKind> outputs;
+    std::string shader_name;
+    std::unordered_map<std::string, std::string> inputs;
+    std::vector<std::string> outputs;
 };
 
 struct RenderPass {
@@ -49,7 +38,7 @@ struct RenderPass {
 
     std::string name;
     RenderTarget target;
-    ShaderID shader_id;
+    ShaderHandle shader;
 };
 
 struct MeshPass : public RenderPass {
@@ -59,6 +48,11 @@ private:
     void Begin(RenderContext& context, const RenderQueue& queue);
     void Draw(RenderContext& context, const RenderCommand& command);
     void End(RenderContext& context);
+};
+
+struct RenderPassTemplate {
+    inline static const RenderPassDesc MESH = {
+        "RenderPass::Mesh", RenderPassKind::Mesh, "phong", {}, {"builtin/color_rgba8"}};
 };
 
 }  // namespace glab::rendering

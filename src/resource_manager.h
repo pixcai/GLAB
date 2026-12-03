@@ -127,6 +127,13 @@ struct ResourceLibrary {
         return nullptr;
     }
 
+    static T* Get(std::string_view name) {
+        if (auto it = m_names.find(std::string(name)); it != m_names.end()) {
+            return it->second;
+        }
+        return nullptr;
+    }
+
     struct ResourceHandle {
         ResourceHandle() {}
         ResourceHandle(T* item) : m_item(item) { m_store.Incref(m_item->asset_id); }
@@ -147,6 +154,7 @@ struct ResourceLibrary {
                 return *this;
             }
             m_item = std::exchange(other.m_item, nullptr);
+            return *this;
         }
 
         bool IsValid() const { return m_item != nullptr; }
@@ -166,6 +174,7 @@ protected:
 
     inline static ResourceStore<asset_type> m_store;
     inline static std::unordered_map<id_type, T> m_entries;
+    inline static std::unordered_map<std::string, T*> m_names;
 };
 
 struct ResourceManager {
@@ -184,18 +193,15 @@ struct ResourceManager {
     }
 
     struct MeshLibrary : ResourceLibrary<rendering::Mesh> {
-        static ResourceHandle Make(asset_type::id_type asset_id);
-        static ResourceHandle Make(std::string_view asset_key);
+        static ResourceHandle Make(std::string name, std::string_view asset_key);
     };
 
     struct MaterialLibrary : ResourceLibrary<rendering::Material> {
-        static ResourceHandle Make(asset_type::id_type asset_id);
-        static ResourceHandle Make(std::string_view asset_key);
+        static ResourceHandle Make(std::string name, std::string_view asset_key);
     };
 
     struct TextureLibrary : ResourceLibrary<rendering::Texture> {
-        static ResourceHandle Make(asset_type::id_type asset_id);
-        static ResourceHandle Make(std::string_view asset_key);
+        static ResourceHandle Make(std::string name, std::string_view asset_key);
     };
 
     struct ShaderLibrary : ResourceLibrary<rendering::Shader> {
@@ -204,7 +210,7 @@ struct ResourceManager {
             m_shaders.clear();
         }
 
-        static ResourceHandle Get(std::string_view key, int features = 0);
+        static ResourceHandle Make(std::string_view key, int features = 0);
 
     private:
         static void Destroy(rendering::Shader* shader) {
