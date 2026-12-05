@@ -3,7 +3,8 @@
 #include "render_pass.h"
 #include "render_pipeline.h"
 #include "renderer.h"
-#include "resource_manager.h"
+#include "shader.h"
+#include "texture.h"
 
 #include <stdexcept>
 
@@ -62,14 +63,14 @@ void Renderer::BuildRenderPass(const RenderPassDesc& desc) {
             break;
     }
     pass->name = desc.name;
-    pass->shader = ResourceManager::ShaderLibrary::Make(desc.shader_name);
+    // pass->shader = ShaderLibrary::Make(desc.shader_name);
     pass->target.width = m_width;
     pass->target.height = m_height;
     for (auto& [name, key] : desc.inputs) {
-        pass->target.inputs.try_emplace(name, ResourceManager::TextureLibrary::Get(key));
+        pass->target.inputs.try_emplace(name, TextureLibrary::Get(key));
     }
     for (auto& key : desc.outputs) {
-        pass->target.outputs.emplace_back(ResourceManager::TextureLibrary::Get(key));
+        pass->target.outputs.emplace_back(TextureLibrary::Get(key));
     }
     m_passes.try_emplace(desc.kind, std::move(pass));
 }

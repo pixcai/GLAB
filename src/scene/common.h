@@ -7,7 +7,7 @@ namespace glab::scene {
 struct Scene;
 struct Node;
 
-using SceneID = core::ID<Scene>;
-using NodeID = core::ID<Node>;
+using SceneID = core::UID<Scene>;
+using NodeID = core::UID<Node>;
 
 }  // namespace glab::scene

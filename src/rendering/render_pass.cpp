@@ -1,6 +1,6 @@
+#include "mesh.h"
 #include "render_pass.h"
 #include "render_queue.h"
-#include "resource_manager.h"
 
 #include <glad/gl.h>
 #include <spdlog/spdlog.h>
@@ -23,7 +23,7 @@ void MeshPass::Begin(RenderContext& context, const RenderQueue& queue) {
 }
 
 void MeshPass::Draw(RenderContext& context, const RenderCommand& command) {
-    auto mesh = ResourceManager::MeshLibrary::Get(command.mesh_id);
+    auto mesh = MeshLibrary::Get(command.mesh_id);
     auto block = mesh->block;
     glDrawElementsBaseVertex(GL_TRIANGLES, block->index_count, GL_UNSIGNED_INT,
                              reinterpret_cast<void*>(block->index_offset), block->basevertex);

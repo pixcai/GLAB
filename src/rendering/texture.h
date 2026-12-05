@@ -1,7 +1,7 @@
 #pragma once
 
-#include "core/id.h"
-#include "core/resource.h"
+#include "common.h"
+#include "resource.h"
 
 #include <filesystem>
 #include <unordered_map>
@@ -10,22 +10,17 @@
 
 namespace glab::rendering {
 
-struct TextureAsset : core::Asset<TextureAsset> {
+struct TextureAsset : Asset {
     std::unordered_map<GLenum, std::filesystem::path> stages;
 };
 
-class Texture {
-public:
-    using id_type = core::ID<Texture>;
-    using asset_type = TextureAsset;
+struct TextureLibrary : ResourceLibrary<Texture, TextureAsset> {};
 
+struct Texture : TextureLibrary::Resource {
     enum class Format {
         RGBA8,
         Depth24,
     };
-
-    id_type id;
-    asset_type::id_type asset_id;
 
     Texture() : Texture(GL_TEXTURE_2D, Format::RGBA8) {}
     Texture(GLenum target, Format format);
@@ -50,5 +45,6 @@ private:
 };
 
 using TextureID = Texture::id_type;
+using TextureHandle = TextureLibrary::ResourceHandle;
 
 }  // namespace glab::rendering

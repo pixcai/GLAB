@@ -37,7 +37,7 @@ void Scene::RemoveNode(NodeID id) {
             auto& parent = nodes[node->second->parent];
             std::erase(parent->children, id);
         }
-        node->second->parent.Reset();
+        // node->second->parent.Reset();
     }
     nodes.erase(id);
 }

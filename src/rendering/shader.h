@@ -1,7 +1,7 @@
 #pragma once
 
-#include "core/id.h"
-#include "core/resource.h"
+#include "common.h"
+#include "resource.h"
 
 #include <filesystem>
 #include <string>
@@ -50,13 +50,14 @@ enum class ShaderType : std::uint8_t {
     kPBR,
 };
 
-struct ShaderAsset : core::Asset<ShaderAsset> {
+struct ShaderAsset : Asset {
     std::unordered_map<GLenum, std::string> caches;
     std::unordered_map<GLenum, std::filesystem::path> stages;
 };
 
-class Shader {
-public:
+struct ShaderLibrary : ResourceLibrary<Shader, ShaderAsset> {};
+
+struct Shader : ShaderLibrary::Resource {
     Shader(GLuint program);
     ~Shader();
 
@@ -74,11 +75,6 @@ public:
     const std::unordered_map<std::string, UniformBlock>& GetUniformBlocks() const { return m_uniform_blocks; }
 
 public:
-    using id_type = core::ID<Shader>;
-    using asset_type = ShaderAsset;
-
-    id_type id;
-    asset_type::id_type asset_id;
     std::size_t cache_key;
 
 private:
@@ -88,5 +84,6 @@ private:
 };
 
 using ShaderID = Shader::id_type;
+using ShaderHandle = ShaderLibrary::ResourceHandle;
 
 }  // namespace glab::rendering

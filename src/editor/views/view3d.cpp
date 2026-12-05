@@ -1,10 +1,13 @@
 #include "editor/editor_ui.h"
+#include "rendering/material.h"
+#include "rendering/mesh.h"
 #include "rendering/renderer.h"
-#include "resource_manager.h"
 #include "scene/camera_controller.h"
 #include "scene/components/mesh_component.h"
 #include "scene/scene_manager.h"
 #include "view3d.h"
+
+#include <memory>
 
 #include <imgui.h>
 
@@ -20,8 +23,11 @@ GLsizei last_height = 0;
 View3D::View3D(EditorContext& context) : EditorUI(context) {
     auto& scene = context.scene_manager->GetActiveScene();
     auto node = scene.CreateNode();
-    node->Add<scene::MeshComponent>(ResourceManager::MeshLibrary::Make("Cube", "builtin/cube"),
-                                    ResourceManager::MaterialLibrary::Make("Material", "builtin/principled_bsdf"));
+    auto cube = std::make_unique<scene::MeshComponent>();
+
+    cube->mesh = rendering::MeshLibrary::Make("builtin/cube");
+    cube->material = rendering::MaterialLibrary::Make("builtin/principled_bsdf");
+    node->Add(std::move(cube));
     scene.AddNode(std::move(node));
 }
 

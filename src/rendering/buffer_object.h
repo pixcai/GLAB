@@ -57,8 +57,8 @@ struct RenderBufferObject {
 struct BufferBlock;
 struct RenderBufferGroup;
 
-using BufferBlockID = core::ID<BufferBlock>;
-using RenderBufferGroupID = core::ID<RenderBufferGroup>;
+using BufferBlockID = core::UID<BufferBlock>;
+using RenderBufferGroupID = core::UID<RenderBufferGroup>;
 
 struct BufferBlock {
     RenderBufferGroupID group_id;

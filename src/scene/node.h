@@ -21,9 +21,9 @@ struct Node {
 
     math::Transform transform;
 
-    template <typename T, typename... Args>
-    void Add(Args&&... args) {
-        components.try_emplace(typeid(T), std::make_unique<T>(std::forward<Args>(args)...));
+    template <typename T>
+    void Add(std::unique_ptr<T> component) {
+        components.try_emplace(typeid(T), std::move(component));
     }
 
     template <typename T>

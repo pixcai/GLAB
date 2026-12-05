@@ -1,35 +1,37 @@
 #pragma once
 
-#include "core/id.h"
-#include "core/resource.h"
+#include "common.h"
+#include "resource.h"
 
 #include <any>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 
 #include <glm/glm.hpp>
 
 namespace glab::rendering {
 
-struct MaterialAsset : core::Asset<MaterialAsset> {
-    std::unordered_map<std::string, std::any> properties;
-};
-
 enum class MaterialModel {
     Principled,
     Unlit,
 };
 
-struct Material {
-    using id_type = core::ID<Material>;
-    using asset_type = MaterialAsset;
+struct MaterialAsset : Asset {
+    std::unordered_map<std::string, std::any> properties;
+};
 
-    id_type id;
-    asset_type::id_type asset_id;
+struct MaterialLibrary : ResourceLibrary<Material, MaterialAsset> {
+    static void Init();
+    static ResourceHandle Make(std::string_view resource_key);
+};
+
+struct Material : MaterialLibrary::Resource {
     std::unordered_map<std::string, std::any> overrides;
     MaterialModel model{MaterialModel::Principled};
 };
 
 using MaterialID = Material::id_type;
+using MaterialHandle = MaterialLibrary::ResourceHandle;
 
 }  // namespace glab::rendering

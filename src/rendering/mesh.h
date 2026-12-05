@@ -1,24 +1,26 @@
 #pragma once
 
-#include "core/id.h"
-#include "core/resource.h"
+#include "common.h"
 #include "geometry/edit_mesh.h"
 #include "geometry/geometry.h"
 #include "rendering/buffer_object.h"
 #include "rendering/vertex_layout.h"
+#include "resource.h"
+
+#include <string_view>
 
 namespace glab::rendering {
 
-struct MeshAsset : core::Asset<MeshAsset> {
+struct MeshAsset : Asset {
     geometry::Geometry geometry;
 };
 
-struct Mesh {
-    using id_type = core::ID<Mesh>;
-    using asset_type = MeshAsset;
+struct MeshLibrary : ResourceLibrary<Mesh, MeshAsset> {
+    static void Init();
+    static ResourceHandle Make(std::string_view resource_key);
+};
 
-    id_type id;
-    asset_type::id_type asset_id;
+struct Mesh : MeshLibrary::Resource {
     rendering::VertexLayoutType layout_type{rendering::VertexLayoutType::kDefault};
     rendering::BufferBlock* block{nullptr};
     bool is_dirty{true};
@@ -26,5 +28,6 @@ struct Mesh {
 };
 
 using MeshID = Mesh::id_type;
+using MeshHandle = MeshLibrary::ResourceHandle;
 
 }  // namespace glab::rendering
