@@ -1,21 +1,12 @@
 #pragma once
 
-#include <vector>
-
-#include <glad/gl.h>
 #include <glm/glm.hpp>
 
-namespace glab::geometry {
+namespace engine::math {
 
-struct Vertex {
-    glm::vec3 position;
-    glm::vec3 normal;
-    glm::vec2 uv;
+struct AABB {
+    glm::vec3 min{0.0f};
+    glm::vec3 max{0.0f};
 };
 
-struct Mesh {
-    std::vector<Vertex> vertices;
-    std::vector<GLuint> indices;
-};
-
-}  // namespace glab::geometry
+}  // namespace engine::math

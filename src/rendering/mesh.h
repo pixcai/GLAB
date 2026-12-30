@@ -1,33 +1,24 @@
 #pragma once
 
-#include "common.h"
-#include "geometry/edit_mesh.h"
-#include "geometry/geometry.h"
-#include "rendering/buffer_object.h"
-#include "rendering/vertex_layout.h"
-#include "resource.h"
+#include <memory>
 
-#include <string_view>
+#include "math/geometry.h"
+#include "render_mesh.h"
 
-namespace glab::rendering {
+namespace engine::rendering {
 
-struct MeshAsset : Asset {
-    geometry::Geometry geometry;
+class Mesh {
+public:
+    Mesh();
+    ~Mesh();
+
+    void Draw();
+
+public:
+    std::shared_ptr<math::Geometry> geometry;
+
+private:
+    RenderMesh render_mesh_;
 };
 
-struct MeshLibrary : ResourceLibrary<Mesh, MeshAsset> {
-    static void Init();
-    static ResourceHandle Make(std::string_view resource_key);
-};
-
-struct Mesh : MeshLibrary::Resource {
-    rendering::VertexLayoutType layout_type{rendering::VertexLayoutType::kDefault};
-    rendering::BufferBlock* block{nullptr};
-    bool is_dirty{true};
-    geometry::EditMesh* edit_mesh{nullptr};
-};
-
-using MeshID = Mesh::id_type;
-using MeshHandle = MeshLibrary::ResourceHandle;
-
-}  // namespace glab::rendering
+}  // namespace engine::rendering

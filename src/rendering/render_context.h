@@ -1,11 +1,7 @@
 #pragma once
 
-#include "common.h"
+namespace engine::rendering {
 
-namespace glab::rendering {
+struct RenderContext {};
 
-struct RenderContext {
-    Renderer* renderer{nullptr};
-};
-
-}  // namespace glab::rendering
+}  // namespace engine::rendering
